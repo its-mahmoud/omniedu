@@ -1,0 +1,17 @@
+export const ROUTES = {
+  HOME: '/',
+  ABOUT: '/about',
+  LOGIN: '/login',
+  APPS: '/apps',
+
+  DASHBOARD: '/dashboard',
+  CLASSES: '/dashboard/classes',
+  SUBJECTS: '/dashboard/subjects',
+  TEACHERS: '/dashboard/teachers',
+  STUDENTS: '/dashboard/students',
+  SCHEDULE: '/dashboard/schedule',
+  GRADES: '/dashboard/grades',
+  ATTENDANCE: '/dashboard/attendance',
+
+  NOT_FOUND: '*',
+} as const
