@@ -223,6 +223,39 @@ UI components are located in `src/components/ui/`.
 Common components are located in `src/components/common/`.
 
 
+## Shared Navigation and Layouts
+
+OmniEdu uses shared navigation components and layouts to maintain a consistent interface across all pages.
+
+### Navigation Components
+
+| Component | Purpose |
+|---|---|
+| Logo | Displays the OmniEdu brand with public and dashboard variants. |
+| PublicNavbar | Provides navigation for public pages. |
+| DashboardNavbar | Provides navigation for internal application pages. |
+| PageHeader | Displays page titles, descriptions, breadcrumbs, and actions. |
+
+### Layouts
+
+- **PublicLayout:** Used by the home and about pages.
+- **AuthLayout:** Used by authentication pages.
+- **DashboardLayout:** Used by the application launcher and internal management pages.
+
+### Development Guidelines
+
+- Use shared layouts instead of creating separate navigation bars for each page.
+- Use centralized route constants for internal navigation.
+- Use PageHeader for internal page headings and actions.
+- Keep page-specific content inside its corresponding page component.
+- Use responsive layouts for desktop and mobile screens.
+
+### Current Limitations
+
+Global search, notifications, settings, and navigation links without implemented destinations are temporarily disabled. Authentication and API integration will be implemented in later development stages.
+
+
+
 ## Git Workflow
 
 - `main`: Stable releases.
