@@ -1,3 +1,4 @@
+
 import type { ReactNode } from 'react'
 
 interface PageHeaderProps {
@@ -16,39 +17,36 @@ export default function PageHeader({
   className = '',
 }: PageHeaderProps) {
   return (
-    <header className={`mb-6 ${className}`}>
+    <section className={`w-full bg-navy ${className}`}>
+      <div className="mx-auto max-w-[1440px] px-4 pb-16 pt-6 md:px-8">
+        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
 
-      {breadcrumb && (
-        <nav
-          aria-label="مسار الصفحة"
-          className="mb-3 text-xs text-muted"
-        >
-          {breadcrumb}
-        </nav>
-      )}
+          <div>
+            {breadcrumb && (
+              <div className="mb-2 flex items-center gap-2 text-xs text-slate-400">
+                {breadcrumb}
+              </div>
+            )}
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <h1 className="text-2xl font-bold text-white md:text-3xl">
+              {title}
+            </h1>
 
-        <div className="min-w-0">
-          <h1 className="text-2xl font-bold text-ink">
-            {title}
-          </h1>
-
-          {description && (
-            <p className="mt-1 text-sm leading-6 text-muted">
-              {description}
-            </p>
-          )}
-        </div>
-
-        {actions && (
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            {actions}
+            {description && (
+              <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-400">
+                {description}
+              </p>
+            )}
           </div>
-        )}
 
+          {actions && (
+            <div className="flex shrink-0 flex-wrap items-center gap-3">
+              {actions}
+            </div>
+          )}
+
+        </div>
       </div>
-
-    </header>
+    </section>
   )
 }
