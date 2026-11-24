@@ -177,6 +177,52 @@ Authentication and protected routes will be implemented in a later development p
 
 
 
+## Shared Components
+
+OmniEdu provides reusable components to maintain a consistent design across all application pages.
+
+### UI Components
+
+| Component | Purpose |
+|---|---|
+| Button | General action buttons |
+| IconButton | Icon-based action buttons |
+| Card | Content containers |
+| Badge | Status and category labels |
+| Input | Text and number inputs |
+| Select | Dropdown selection |
+| Textarea | Multiline text input |
+| Checkbox | Boolean selection |
+| Modal | Dialogs and forms |
+| LoadingSpinner | Loading indicators |
+| EmptyState | Empty data messages |
+| Alert | Feedback and notification messages |
+| StatCard | Statistics and progress indicators |
+| Table | Reusable data tables |
+
+### Common Components
+
+| Component | Purpose |
+|---|---|
+| PageHeader | Page titles, descriptions, breadcrumbs, and actions |
+| SearchBar | Search input with clear functionality |
+| Pagination | Page navigation and page size selection |
+| Avatar | Profile images and initials |
+
+### Usage Guidelines
+
+- Use existing shared components before creating new ones.
+- Use TypeScript props to pass data between components.
+- Follow the project's design tokens and reference designs.
+- Keep component implementations simple and readable.
+- Discuss changes to shared components with the team before modifying them.
+- Avoid duplicating components across different pages.
+
+UI components are located in `src/components/ui/`.
+
+Common components are located in `src/components/common/`.
+
+
 ## Git Workflow
 
 - `main`: Stable releases.
