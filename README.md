@@ -256,6 +256,39 @@ Global search, notifications, settings, and navigation links without implemented
 
 
 
+
+## TypeScript Data Models
+
+OmniEdu uses shared TypeScript interfaces and types to maintain consistent data structures across application pages and prepare for Mock API integration.
+
+All data models are located in `src/types/`.
+
+| File | Purpose |
+|---|---|
+| common.types.ts | Shared education stages and semesters. |
+| student.types.ts | Student information and enrollment status. |
+| teacher.types.ts | Teacher information and teaching assignments. |
+| classroom.types.ts | Classrooms, capacity, and homeroom teachers. |
+| subject.types.ts | Academic subjects and curriculum information. |
+| attendance.types.ts | Daily and lesson-based attendance records. |
+| grade.types.ts | Student assessments and academic grades. |
+| schedule.types.ts | Weekly lessons and teaching schedules. |
+| user.types.ts | User accounts, roles, and login credentials. |
+
+### Development Guidelines
+
+- Import existing interfaces instead of redefining data structures inside pages.
+- Use string identifiers to represent relationships between models.
+- Use shared types for common values.
+- Calculate derived values when possible to avoid unnecessary data duplication.
+- Keep mock data consistent with the defined interfaces.
+- Validate business rules when implementing application features.
+
+These models provide the foundation for Mock API integration and do not represent a production database schema.
+
+
+
+
 ## Git Workflow
 
 - `main`: Stable releases.
