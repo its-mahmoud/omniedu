@@ -129,6 +129,54 @@ src/
 - Follow the established naming conventions.
 - Remove `.gitkeep` files when their directories contain actual source files.
 
+
+## Application Routing
+
+OmniEdu uses React Router for client-side navigation and shared application layouts.
+
+### Routes
+
+| Route | Page |
+|---|---|
+| `/` | Home |
+| `/about` | About |
+| `/login` | Login |
+| `/apps` | Applications and Services |
+| `/dashboard` | Overview |
+| `/dashboard/classes` | Class Management |
+| `/dashboard/subjects` | Subjects and Curricula |
+| `/dashboard/teachers` | Teacher Management |
+| `/dashboard/students` | Student Management |
+| `/dashboard/schedule` | Weekly Schedule |
+| `/dashboard/grades` | Grades Management |
+| `/dashboard/attendance` | Attendance Management |
+| `*` | Not Found |
+
+### Application Layouts
+
+- `PublicLayout`: Shared layout for public pages.
+- `AuthLayout`: Layout for authentication pages.
+- `DashboardLayout`: Shared internal application layout with a top navigation bar.
+
+### Navigation Architecture
+
+The application uses a centralized application launcher to access educational management modules.
+
+Internal pages share a top navigation bar instead of a sidebar.
+
+All route paths are defined centrally in `src/constants/routes.ts`.
+
+### Routing Guidelines
+
+- Use `Link` and `NavLink` for internal navigation.
+- Use centralized `ROUTES` constants instead of hardcoded paths.
+- Use `Outlet` to render pages within shared layouts.
+- Keep page-specific logic inside the corresponding page directory.
+
+Authentication and protected routes will be implemented in a later development phase.
+
+
+
 ## Git Workflow
 
 - `main`: Stable releases.
