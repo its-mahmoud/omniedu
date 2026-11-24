@@ -1,7 +1,98 @@
-* {
-  box-sizing: border-box;
+@import "tailwindcss";
+
+/* ========================================
+   OmniEdu Design Tokens
+   ======================================== */
+
+@theme {
+  /* Typography */
+  --font-sans: "Cairo Variable", ui-sans-serif, system-ui, sans-serif;
+
+  /* Colors */
+  --color-surface: #f3f5f7;
+  --color-card: #ffffff;
+  --color-navy: #0f1828;
+  --color-navy-soft: #1d2939;
+  --color-ink: #131c2e;
+  --color-brand: #31d582;
+  --color-brand-dark: #12784b;
+  --color-brand-hover: #28b76f;
+  --color-muted: #687487;
+  --color-line: #e7ebf0;
+  --color-chip: #f0f3f6;
+  --color-input: #f8fafc;
+  --color-error: #ba1a1a;
+
+  /* Spacing */
+  --spacing-space-xs: 0.25rem;
+  --spacing-space-sm: 0.5rem;
+  --spacing-space-md: 1rem;
+  --spacing-space-lg: 1.25rem;
+  --spacing-space-xl: 2rem;
+
+  /* Shadows */
+  --shadow-card: 0 2px 6px rgb(16 24 40 / 3%);
 }
 
-body {
-  margin: 0;
+/* ========================================
+   Global Styles
+   ======================================== */
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  button,
+  a,
+  select {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled {
+    cursor: not-allowed;
+  }
+
+  ::selection {
+    background: #b7f4d4;
+    color: var(--color-navy);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-dark);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+    }
+  }
 }
