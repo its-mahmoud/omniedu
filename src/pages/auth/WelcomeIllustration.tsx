@@ -1,24 +1,15 @@
-import { GraduationCap } from 'lucide-react'
+import welcomeImg from '../../assets/images/hi.png'
 
-// TODO: replace the placeholder with the welcome illustration supplied by the team leader.
-// Put the image in src/assets/images/, import it, and render it with <img src={...} />.
 export default function WelcomeIllustration() {
   return (
-    <div className="flex w-full items-center justify-center lg:w-1/2">
+    <div className="relative flex w-full flex-col items-center justify-center lg:w-1/2">
       <div className="relative flex size-72 items-center justify-center sm:size-96 md:size-[440px]">
-        {/* Soft green glow behind the illustration */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 scale-95 rounded-full bg-brand/10 blur-2xl"
+        <div className="pointer-events-none absolute inset-0 scale-95 rounded-full bg-[#31D582]/10 blur-2xl" />
+        <img
+          src={welcomeImg}
+          alt="رسم توضيحي ترحيبي"
+          className="relative z-10 h-full w-full select-none object-contain drop-shadow-md transition-transform duration-500 hover:scale-[1.02]"
         />
-
-        <div
-          role="img"
-          aria-label="رسم توضيحي ترحيبي"
-          className="relative flex size-full items-center justify-center rounded-full bg-navy-soft text-brand shadow-card"
-        >
-          <GraduationCap className="size-1/3" aria-hidden="true" />
-        </div>
       </div>
     </div>
   )

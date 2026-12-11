@@ -133,7 +133,9 @@ export default function LoginForm() {
           <span>تسجيل الدخول</span>
           <ArrowLeft size={16} aria-hidden="true" />
         </Button>
-      </form>
+     </form>
+
+      <div className="mt-8 border-t border-[#E7EBF0]/70 pt-6 text-center" />
     </div>
   )
 }

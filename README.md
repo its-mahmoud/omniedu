@@ -298,6 +298,95 @@ These models provide the foundation for Mock API integration and do not represen
 
 All feature changes should be submitted through Pull Requests targeting the `develop` branch.
 
+
+
+
+
+
+
+
+## Database & API Integration
+
+OmniEdu uses Supabase as a simple backend and database provider for educational purposes.
+
+### Database Tables
+
+- students
+- teachers
+- classrooms
+- subjects
+- schedule
+- grades
+- attendance
+
+### Environment Setup
+
+Create a `.env.local` file in the project root and configure the following environment variables:
+
+```env
+VITE_SUPABASE_URL=YOUR_SUPABASE_URL
+VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
+```
+
+Install dependencies and start the development server:
+
+```bash
+npm install
+npm run dev
+```
+
+### Service Layer
+
+All database operations are managed through reusable service functions located in `src/services/`.
+
+Each resource supports basic CRUD operations:
+
+- Create
+- Read
+- Update
+- Delete
+
+Example:
+
+```typescript
+import { getStudents } from '../services/students.service'
+
+const students = await getStudents()
+```
+
+Adjust the import path according to the location of your component.
+
+Components and pages should use the existing service functions instead of accessing Supabase directly.
+
+### Authentication
+
+Supabase Authentication uses email and password.
+
+The authentication service provides:
+
+- `signIn()`
+- `signOut()`
+- `getCurrentUser()`
+- `getSession()`
+
+Team members must use accounts provided by the team leader.
+
+### Database Security
+
+Row Level Security (RLS) is enabled on all database tables.
+
+- Public users can read demonstration data.
+- Authenticated users can create, update, and delete records.
+- Public user registration should remain disabled.
+- Environment files containing local configuration must not be committed.
+- Secret and service role keys must never be used in the frontend
+
+
+
+
 ## Project Status
 
 Currently under development.
+
+
+
