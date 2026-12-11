@@ -1,16 +1,14 @@
 import Card from '../../components/ui/Card'
-import illustration from './hero-illustration.webp'
+import illustration from './hero_homepage.png'
+
 import bookIcon from './book.png'
 
 export default function HeroIllustration() {
   return (
-    <div className="relative mx-auto aspect-[560/580] w-full max-w-[660px] overflow-hidden rounded-[2.5rem] bg-navy-soft shadow-2xl shadow-navy/15 lg:rounded-s-none lg:rounded-e-[4.5rem]">
-      <img
-        src={illustration}
-        alt="طلاب يتعلمون عبر مكتبة رقمية تفاعلية على الهاتف"
-        width={560}
-        height={580}
-        className="h-full w-full object-cover"
+<div className="relative mx-auto w-full max-w-[660px]">
+        <img
+        src={illustration} alt="طلاب يتعلمون عبر مكتبة رقمية تفاعلية على الهاتف"
+        className="w-full h-auto object-contain"
       />
 
       <Card className="absolute top-4 end-4 rounded-2xl! bg-card/95 shadow-lg! sm:top-8 sm:end-10" contentClassName="flex items-center gap-2 p-2! sm:gap-3 sm:px-4! sm:py-2.5!">
