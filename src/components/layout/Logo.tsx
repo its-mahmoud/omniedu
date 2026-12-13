@@ -1,4 +1,3 @@
-
 import { GraduationCap } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { ROUTES } from '../../constants/routes'
@@ -25,8 +24,11 @@ export default function Logo({
         </div>
 
         <div className="flex flex-col">
-          <span className="text-2xl font-black leading-none tracking-tight text-navy">
-            Omni<span className="text-brand-dark">Edu</span>
+          <span className="flex items-center gap-1 text-2xl font-black leading-none tracking-tight text-navy">
+            <span>
+              Omni<span className="text-brand-dark">Edu</span>
+            </span>
+            <span className="size-2 rounded-full bg-brand" />
           </span>
 
           <span className="mt-1 text-[11px] font-semibold tracking-wider text-muted">
@@ -47,11 +49,12 @@ export default function Logo({
       </div>
 
       <span
-        className={`text-2xl font-bold tracking-tight ${
+        className={`flex items-center gap-1 text-2xl font-bold tracking-tight ${
           dark ? 'text-navy' : 'text-white'
         }`}
       >
         OmniEdu
+        <span className="size-2 rounded-full bg-brand" />
       </span>
     </Link>
   )
