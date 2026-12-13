@@ -26,7 +26,7 @@ import StudentsPage from "../pages/students/StudentsPage";
 import SchedulePage from "../pages/schedule/SchedulePage";
 import GradesPage from "../pages/grades/GradesPage";
 import AttendancePage from "../pages/attendance/AttendancePage";
-
+import ContactPage from "../pages/contact/ContactPage";
 // Error Pages
 import NotFoundPage from "../pages/not-found/NotFoundPage";
 
@@ -38,6 +38,7 @@ export default function AppRouter() {
         <Route element={<PublicLayout />}>
           <Route path={ROUTES.HOME} element={<HomePage />} />
           <Route path={ROUTES.ABOUT} element={<AboutPage />} />
+          <Route path={ROUTES.CONTACT} element={<ContactPage />} />
         </Route>
 
         {/* Authentication Routes */}
