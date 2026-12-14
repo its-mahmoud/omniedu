@@ -4,6 +4,7 @@ export const ROUTES = {
   LOGIN: '/login',
   APPS: '/apps',
   CONTACT: '/contact',
+
   DASHBOARD: '/dashboard',
   CLASSES: '/dashboard/classes',
   SUBJECTS: '/dashboard/subjects',
@@ -12,6 +13,7 @@ export const ROUTES = {
   SCHEDULE: '/dashboard/schedule',
   GRADES: '/dashboard/grades',
   ATTENDANCE: '/dashboard/attendance',
+  REPORTS: '/dashboard/reports',
 
   NOT_FOUND: '*',
 } as const

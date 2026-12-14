@@ -1,4 +1,3 @@
-
 import { ROUTES } from './routes'
 
 export const DASHBOARD_NAVIGATION = [
@@ -20,12 +19,9 @@ export const DASHBOARD_NAVIGATION = [
   },
   {
     label: 'التقارير',
-    path: '/dashboard/reports',
+    path: ROUTES.REPORTS,
   },
-  
 ]
-
-
 
 export const PUBLIC_NAVIGATION = [
   {
@@ -37,15 +33,7 @@ export const PUBLIC_NAVIGATION = [
     path: ROUTES.ABOUT,
   },
   {
-    label: 'البرامج الأكاديمية',
-    path: '',
-  },
-  {
-    label: 'المميزات',
-    path: '',
-  },
-  {
-  label: 'تواصل معنا',
-  path: ROUTES.CONTACT,
+    label: 'تواصل معنا',
+    path: ROUTES.CONTACT,
   },
 ]
