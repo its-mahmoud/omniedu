@@ -3,19 +3,17 @@ import Button from '../../components/ui/Button'
 import { ROUTES } from '../../constants/routes'
 import HeroIllustration from './HeroIllustration'
 import HomeFeatures from './HomeFeatures'
-import bookIcon from './book.png'
 
 interface TrustMetric {
   value: string
   label: string
-  rating?: boolean
 }
 
 // Sample statistics from the design reference.
 const trustMetrics: TrustMetric[] = [
   { value: '+50 ألف', label: 'طالب نشط' },
   { value: '+1,200', label: 'مؤسسة ومدرسة' },
-  { value: '4.9', label: 'تقييم الطلاب',  rating: true},
+  { value: '4.9', label: 'تقييم الطلاب'},
 ]
 
 export default function HomePage() {
@@ -25,9 +23,6 @@ export default function HomePage() {
     navigate(ROUTES.LOGIN)
   }
 
-  function exploreSubjects() {
-    navigate(ROUTES.SUBJECTS)
-  }
 
   return (
     <div className="flex min-h-[calc(100svh-5rem)] flex-col bg-surface">
@@ -52,9 +47,6 @@ export default function HomePage() {
                 ابدأ التعلم الآن
                 <span className="text-xl leading-none" aria-hidden="true">←</span>
               </Button>
-              <Button variant="outline" size="lg" className="min-h-[52px]! rounded-xl! px-7!" icon={<img src={bookIcon} alt="" className="size-5" />} onClick={exploreSubjects}>
-                استكشف المناهج
-              </Button>
             </div>
 
             <dl className="grid max-w-lg grid-cols-3 gap-2 border-t border-line pt-6 sm:gap-6">
@@ -63,7 +55,6 @@ export default function HomePage() {
                   <dt className="sr-only">{metric.label}</dt>
                   <dd className="flex items-center gap-1 text-xl leading-tight font-black text-navy sm:text-2xl xl:text-3xl">
                     <bdi>{metric.value}</bdi>
-                    {metric.rating && <span className="shrink-0 text-base text-amber-400" aria-hidden="true">★</span>}
                   </dd>
                   <dd className="mt-1 text-xs font-semibold text-muted sm:text-sm" aria-hidden="true">{metric.label}</dd>
                 </div>
