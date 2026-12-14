@@ -31,7 +31,7 @@ export default function ContactPage() {
       className="min-h-[calc(100svh-5rem)] bg-surface py-12 lg:py-20"
     >
       <div className="mx-auto w-full max-w-[1440px] px-6 lg:px-14">
-        <header className="mb-10 max-w-2xl">
+          <header className="mx-auto mb-10 max-w-2xl text-center">
           <h1 id="contact-title" className="mb-4 text-4xl leading-tight font-black text-ink sm:text-5xl">
             تواصل{' '}
             <span className="inline-block border-b-4 border-brand text-brand-dark">
@@ -44,10 +44,11 @@ export default function ContactPage() {
           </p>
         </header>
 
-        <div className="grid items-start gap-6 lg:grid-cols-5 lg:gap-8">
-          <Card className="lg:col-span-3" contentClassName="sm:p-8!">
-            <h2 className="mb-2 text-2xl font-bold text-ink">أرسل لنا رسالة</h2>
-            <p className="mb-6 text-sm leading-relaxed text-muted">
+          <div className="mx-auto w-full max-w-3xl">
+            <Card contentClassName="sm:p-8!">
+            <h2 className="mb-2 text-center text-2xl font-bold text-ink">أرسل لنا رسالة</h2>
+              
+            <p className="mb-6 text-center text-sm leading-relaxed text-muted">
               جميع الحقول مطلوبة.
             </p>
 
@@ -94,15 +95,17 @@ export default function ContactPage() {
                 النموذج تجريبي حالياً ولا يرسل البيانات إلى أي جهة.
               </p>
 
-              <Button type="submit" size="lg" fullWidth>
-                إرسال الرسالة
-              </Button>
-
+                <div className="flex justify-center">
+                <Button type="submit" size="lg">
+                   إرسال الرسالة
+                </Button>
+                  </div>
               <p role="status" className="text-sm leading-relaxed font-semibold text-ink">
                 {feedback}
               </p>
             </form>
           </Card>
+
         </div>
       </div>
     </section>
