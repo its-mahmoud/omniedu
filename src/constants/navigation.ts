@@ -45,7 +45,7 @@ export const PUBLIC_NAVIGATION = [
     path: '',
   },
   {
-    label: 'تواصل معنا',
-    path: '',
+  label: 'تواصل معنا',
+  path: ROUTES.CONTACT,
   },
 ]

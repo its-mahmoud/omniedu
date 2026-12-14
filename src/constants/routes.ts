@@ -3,7 +3,7 @@ export const ROUTES = {
   ABOUT: '/about',
   LOGIN: '/login',
   APPS: '/apps',
-
+  CONTACT: '/contact',
   DASHBOARD: '/dashboard',
   CLASSES: '/dashboard/classes',
   SUBJECTS: '/dashboard/subjects',
