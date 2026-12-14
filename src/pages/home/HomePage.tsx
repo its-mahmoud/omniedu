@@ -1,5 +1,4 @@
 import { useNavigate } from 'react-router-dom'
-import Badge from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
 import { ROUTES } from '../../constants/routes'
 import HeroIllustration from './HeroIllustration'
@@ -16,7 +15,7 @@ interface TrustMetric {
 const trustMetrics: TrustMetric[] = [
   { value: '+50 ألف', label: 'طالب نشط' },
   { value: '+1,200', label: 'مؤسسة ومدرسة' },
-  { value: '4.9', label: 'تقييم الطلاب', rating: true },
+  { value: '4.9', label: 'تقييم الطلاب',  rating: true},
 ]
 
 export default function HomePage() {
@@ -35,11 +34,7 @@ export default function HomePage() {
       <section aria-labelledby="home-title" className="flex flex-1 items-center py-10 lg:pt-24 lg:pb-12 xl:pt-36">
         <div className="mx-auto grid w-full max-w-[1440px] items-center gap-10 px-6 lg:grid-cols-2 lg:gap-12 lg:px-14">
           <div className="min-w-0">
-            <Badge variant="success" className="mb-6 gap-2 rounded-full! border border-brand/25 px-3.5! py-1.5!">
-              <span className="size-2.5 rounded-full bg-brand" aria-hidden="false" />
-              منصة التعلم الأكاديمي والذكي
-            </Badge>
-
+            
             <h1 id="home-title" className="mb-5 text-4xl leading-tight font-black tracking-tight text-ink sm:text-5xl xl:text-[54px]">
               يمكنك تعلم واكتساب{' '}
               <span className="inline-block border-b-4 border-brand text-brand-dark">
