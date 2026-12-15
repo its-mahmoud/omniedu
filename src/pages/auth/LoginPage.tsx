@@ -9,11 +9,10 @@ import Checkbox from '../../components/ui/Checkbox'
 import Input from '../../components/ui/Input'
 import { ROUTES } from '../../constants/routes'
 import type { LoginCredentials } from '../../types/user.types'
-import { SAMPLE_ACCOUNT, isSampleAccount, validateLogin } from './loginData'
+import { signIn } from '../../services/auth.service'
+import { validateLogin } from './loginData'
 import type { LoginErrors } from './loginData'
 import illustration from './login-illustration.png'
-
-type LoginStatus = 'idle' | 'submitting' | 'error'
 
 const initialValues: LoginCredentials = {
   email: '',
@@ -30,16 +29,15 @@ export default function LoginPage() {
   const [errors, setErrors] = useState<LoginErrors>({})
   const [submitted, setSubmitted] = useState(false)
   const [remember, setRemember] = useState(false)
-  const [status, setStatus] = useState<LoginStatus>('idle')
-
-  const isSubmitting = status === 'submitting'
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [loginError, setLoginError] = useState('')
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     const { name, value } = event.target
     const nextValues = { ...values, [name]: value }
 
     setValues(nextValues)
-    setStatus('idle')
+    setLoginError('')
 
     // Re-validate live only after the first submit attempt.
     if (submitted) {
@@ -47,7 +45,7 @@ export default function LoginPage() {
     }
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setSubmitted(true)
 
@@ -56,23 +54,24 @@ export default function LoginPage() {
 
     if (Object.keys(formErrors).length > 0) return
 
-    setStatus('submitting')
+    setIsSubmitting(true)
+    setLoginError('')
 
-    // Simulated request using the local sample account.
-    window.setTimeout(() => {
-      if (isSampleAccount(values)) {
-        navigate(ROUTES.APPS)
-        return
-      }
+    // Sign in with Supabase Auth using the existing auth service.
+    try {
+      await signIn(values.email.trim(), values.password)
+      navigate(ROUTES.APPS)
+    } catch (err) {
+      const message = err instanceof Error ? err.message : ''
 
-      setStatus('error')
-    }, 800)
-  }
-
-  function fillSampleAccount() {
-    setValues(SAMPLE_ACCOUNT)
-    setErrors({})
-    setStatus('idle')
+      setLoginError(
+        message === 'Invalid login credentials'
+          ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة.'
+          : 'تعذر تسجيل الدخول، حاول مرة أخرى.'
+      )
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -136,13 +135,13 @@ export default function LoginPage() {
                 </p>
               </div>
 
-              {status === 'error' && (
+              {loginError && (
                 <Alert
                   variant="error"
                   className="mb-5"
-                  onClose={() => setStatus('idle')}
+                  onClose={() => setLoginError('')}
                 >
-                  البريد الإلكتروني أو كلمة المرور غير صحيحة.
+                  {loginError}
                 </Alert>
               )}
 
@@ -228,17 +227,6 @@ export default function LoginPage() {
                   </Button>
                 </div>
               </form>
-
-              <div className="mt-8 border-t border-line/70 pt-6 text-center text-xs text-muted">
-                للتجربة يمكنك{' '}
-                <button
-                  type="button"
-                  onClick={fillSampleAccount}
-                  className="font-bold text-brand-dark hover:underline"
-                >
-                  استخدام الحساب التجريبي
-                </button>
-              </div>
             </div>
           </div>
 
