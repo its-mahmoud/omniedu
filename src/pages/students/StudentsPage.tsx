@@ -5,7 +5,6 @@ import {
   UserCheck,
   Award,
   ClipboardList,
-  Download,
   UserPlus,
   RotateCcw,
   LayoutGrid,
@@ -264,35 +263,6 @@ export default function StudentsPage() {
     }
   }
 
-  function exportRecords() {
-    const csvCell = (value: string | number) =>
-      '"' +
-      String(value)
-        .replace(/^[=+\-@\t\r\n]/, (match) => "'" + match)
-        .replaceAll('"', '""') +
-      '"';
-    const rows = [
-      ["الاسم", "الرقم الأكاديمي", "الصف", "المعدل", "الحالة"],
-      ...filtered.map((s) => [
-        s.fullName,
-        s.academicNumber,
-        className(s),
-        s.gpa ?? "",
-        statuses[s.status],
-      ]),
-    ];
-    const url = URL.createObjectURL(
-      new Blob(
-        ["\uFEFF", rows.map((row) => row.map(csvCell).join(",")).join("\r\n")],
-        { type: "text/csv;charset=utf-8" },
-      ),
-    );
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "students.csv";
-    link.click();
-    URL.revokeObjectURL(url);
-  }
 
   function attendanceCell(student: Student) {
     const { rate, absent } = summary(student);
@@ -395,14 +365,6 @@ export default function StudentsPage() {
         }
         actions={
           <>
-            <Button
-              variant="outline"
-              icon={<Download size={18} />}
-              disabled={loading || !!error || !filtered.length}
-              onClick={exportRecords}
-            >
-              تصدير السجلات
-            </Button>
             <Button
               icon={<UserPlus size={18} />}
               disabled={loading || !!error}

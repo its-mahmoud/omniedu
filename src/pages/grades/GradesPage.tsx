@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Plus, Printer, Download, Users, TrendingUp, Award, ClipboardCheck, Pencil, ShieldCheck, TriangleAlert } from 'lucide-react'
+import { Plus, Users, TrendingUp, Award, ClipboardCheck, Pencil, ShieldCheck, TriangleAlert } from 'lucide-react'
 import PageHeader from '../../components/common/PageHeader'
 import SearchBar from '../../components/common/SearchBar'
 import Pagination from '../../components/common/Pagination'
@@ -143,12 +143,6 @@ export default function GradesPage() {
     } catch (err) { setFormError(err instanceof Error ? err.message : 'تعذر حفظ العلامة') }
     finally { setSaving(false) }
   }
-  function exportCsv() {
-    const escape = (value: unknown) => { const text = String(value ?? ''); return `"${(/^[\s]*[=+@-]/.test(text) ? "'" + text : text).replaceAll('"', '""')}"` }
-    const lines = [['الطالب', 'الصف', 'المادة', 'الفصل الدراسي', 'السنة', 'التقييم', 'العلامة', 'الدرجة القصوى', 'الحالة'], ...rows.flatMap(row => row.records.map(g => [studentName(g.studentId), className(g.classroomId), subjectName(g.subjectId), semesters.find(s => s.value === g.semester)?.label, g.academicYear, assessments.find(a => a.value === g.assessmentType)?.label, g.score, g.maxScore, statuses.find(s => s.value === g.status)?.label]))]
-    const url = URL.createObjectURL(new Blob(['\ufeff' + lines.map(line => line.map(escape).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }))
-    const link = document.createElement('a'); link.href = url; link.download = 'grades.csv'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000)
-  }
   const columns: TableColumn<GradeRow>[] = [
     { key: 'student', header: 'الطالب والرقم الأكاديمي', render: row => <><p className="font-bold">{studentName(row.studentId)}</p><p className="text-xs text-muted">{students.find(s => s.id === row.studentId)?.academicNumber}</p></> },
     { key: 'class', header: 'الشعبة / المادة', render: row => <><p>{className(row.classroomId)} · {subjectName(row.subjectId)}</p><small className="text-muted">{row.academicYear} · {semesters.find(s => s.value === row.semester)?.label}</small></> },
@@ -160,7 +154,7 @@ export default function GradesPage() {
   const form = editing?.values
   return (
     <div dir="rtl">
-      <PageHeader title="إدارة ورصد درجات الطلاب والتقييم الأكاديمي" description="متابعة دقيقة لدرجات الطلاب، وحساب المعدلات، ورصد التقييم المستمر." actions={<div className="flex flex-wrap gap-2 print:hidden"><Button variant="outline" icon={<Download size={16} />} onClick={exportCsv} disabled={loading || !rows.length}>تصدير CSV</Button><Button variant="outline" icon={<Printer size={16} />} onClick={() => window.print()}>طباعة / PDF</Button><Button icon={<Plus size={18} />} onClick={() => openGrade()} disabled={loading || !!error}>رصد درجة جديدة</Button></div>} />
+      <PageHeader title="إدارة ورصد درجات الطلاب والتقييم الأكاديمي" description="متابعة دقيقة لدرجات الطلاب، وحساب المعدلات، ورصد التقييم المستمر." actions={<div className="flex flex-wrap gap-2"><Button icon={<Plus size={18} />} onClick={() => openGrade()} disabled={loading || !!error}>رصد درجة جديدة</Button></div>} />
       <div className="relative mx-auto -mt-10 max-w-[1440px] space-y-5 px-4 pb-10 md:px-8">
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard title="الطلاب المرصودة درجاتهم" value={loading ? '—' : recorded} icon={<Users size={20} />} description="ضمن نطاق العرض" />
@@ -170,7 +164,7 @@ export default function GradesPage() {
         </div>
         {error && <Alert variant="error" title="تعذر تحميل البيانات">{error}</Alert>}
         {notice && <Alert variant="success" onClose={() => setNotice('')}>{notice}</Alert>}
-        <Card className="print:hidden">
+        <Card>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
             <SearchBar value={filters.search} onChange={v => filter('search', v)} placeholder="بحث بالاسم أو الرقم الأكاديمي" />
             <Select aria-label="المرحلة" options={stages} value={filters.stage} onChange={e => filter('stage', e.target.value)} />
