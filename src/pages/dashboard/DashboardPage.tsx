@@ -20,7 +20,8 @@ import type { Teacher } from '../../types/teacher.types'
 import AbsenceChart from './AbsenceChart'
 import ClassesChart from './ClassesChart'
 import RecentActivity from './RecentActivity'
-import { isAttending } from './dashboardData'
+import { getDailyAttendance, isAttending } from './dashboardData'
+import { todayDate } from '../../constants/academicCalendar'
 
 export default function DashboardPage() {
   const [students, setStudents] = useState<Student[]>([])
@@ -65,8 +66,10 @@ export default function DashboardPage() {
   const currentStudents = students.filter((student) => student.status !== 'transferred')
 
   // Attendance rate on the latest recorded day
-  const latestDate = attendance.length > 0 ? attendance[attendance.length - 1].date : ''
-  const latestDayRecords = attendance.filter((record) => record.date === latestDate)
+  const today = todayDate()
+  const { records: dailyAttendance, conflictCount } = getDailyAttendance(attendance, today)
+  const latestDate = dailyAttendance.reduce((latest, record) => record.date > latest ? record.date : latest, '')
+  const latestDayRecords = dailyAttendance.filter((record) => record.date === latestDate)
   const attendingCount = latestDayRecords.filter(isAttending).length
   const attendanceRate = latestDayRecords.length > 0
     ? Math.round((attendingCount / latestDayRecords.length) * 100)
@@ -83,7 +86,7 @@ export default function DashboardPage() {
   // Students with the best attendance
   const topStudents = currentStudents
     .map((student) => {
-      const records = attendance.filter((record) => record.studentId === student.id)
+      const records = dailyAttendance.filter((record) => record.studentId === student.id)
       const days = records.filter(isAttending).length
       const percent = records.length > 0 ? Math.round((days / records.length) * 100) : 0
 
@@ -93,13 +96,11 @@ export default function DashboardPage() {
     .sort((a, b) => b.percent - a.percent || b.days - a.days)
     .slice(0, 6)
 
-  const academicYear = classrooms[0]?.academicYear ?? ''
-
   return (
     <div>
       <PageHeader
         title="مرحباً بك في لوحة التحكم"
-        description={`نظرة عامة على أداء المدرسة والطلاب للعام الدراسي ${academicYear}`}
+        description="نظرة عامة على بيانات المدرسة والطلاب وسجلات الحضور اليومية"
       />
 
       <div className="mx-auto -mt-8 max-w-[1440px] px-4 pb-16 md:px-8">
@@ -128,11 +129,12 @@ export default function DashboardPage() {
           />
 
           <StatCard
-            title="نسبة الحضور"
-            value={loading || error ? '—' : `${attendanceRate}%`}
+            title="نسبة الحضور اليومي"
+            value={loading || error || !latestDate ? '—' : `${attendanceRate}%`}
             icon={<CalendarCheck size={22} />}
-            progress={attendanceRate}
-            progressLabel={latestDate ? `آخر يوم مسجل: ${latestDate}` : 'لا توجد سجلات حضور'}
+            progress={latestDate && !loading && !error ? attendanceRate : undefined}
+            progressLabel={`${latestDate} · ${attendingCount}/${latestDayRecords.length} من المرصودين`}
+            description={!loading && !error && !latestDate ? 'لا توجد سجلات يومية' : undefined}
           />
         </section>
 
@@ -149,15 +151,16 @@ export default function DashboardPage() {
           </Alert>
         ) : (
           <>
+            {conflictCount > 0 && <Alert variant="warning" className="mb-5">تم استبعاد {conflictCount} من سجلات الحضور اليومية المتعارضة من الإحصائيات.</Alert>}
             {/* Charts */}
             <section className="mb-5 grid grid-cols-1 gap-5 lg:grid-cols-3">
               <ClassesChart data={studentsByClass} />
-              <AbsenceChart attendance={attendance} />
+              <AbsenceChart attendance={dailyAttendance} today={today} />
             </section>
 
             <section className="grid grid-cols-1 gap-5 lg:grid-cols-2">
               {/* Top attendance */}
-              <Card title="الأعلى حضوراً" description="أفضل 6 طلاب في الالتزام بالحضور">
+              <Card title="الأعلى حضوراً" description="أفضل 6 طلاب حسب جميع أيام الحضور المرصودة">
                 {topStudents.length === 0 && (
                   <EmptyState title="لا توجد سجلات حضور" className="py-6!" />
                 )}
@@ -186,7 +189,7 @@ export default function DashboardPage() {
               </Card>
 
               <RecentActivity
-                attendance={attendance}
+                attendance={dailyAttendance}
                 students={students}
                 classrooms={classrooms}
               />

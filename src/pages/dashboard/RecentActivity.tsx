@@ -24,7 +24,7 @@ export default function RecentActivity({ attendance, students, classrooms }: Rec
     .slice(0, 6)
 
   return (
-    <Card title="آخر سجلات الحضور" description="أحدث حالات الحضور المسجلة في النظام">
+    <Card title="آخر سجلات الحضور اليومي" description="أحدث السجلات اليومية حسب تاريخ الحضور">
       {/* Tabs */}
       <div className="mb-4 flex flex-wrap gap-2">
         {attendanceTabs.map((item) => (
@@ -68,7 +68,7 @@ export default function RecentActivity({ attendance, students, classrooms }: Rec
                 </span>
               </div>
 
-              <Badge variant={record.status === 'absent' ? 'danger' : record.status === 'late' ? 'warning' : 'success'}>
+              <Badge variant={record.status === 'absent' ? 'danger' : record.status === 'late' ? 'warning' : record.status === 'excused' ? 'neutral' : 'success'}>
                 {statusLabels[record.status]}
               </Badge>
             </li>
