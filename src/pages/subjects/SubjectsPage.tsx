@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { BookOpen, CheckCircle, LayoutGrid, Clock } from 'lucide-react'
+import { BookOpen, CheckCircle, LayoutGrid, Clock, Plus, Pencil } from 'lucide-react'
 import PageHeader from '../../components/common/PageHeader'
 import SearchBar from '../../components/common/SearchBar'
 import Card from '../../components/ui/Card'
@@ -7,11 +7,14 @@ import StatCard from '../../components/ui/StatCard'
 import Badge from '../../components/ui/Badge'
 import Select from '../../components/ui/Select'
 import EmptyState from '../../components/ui/EmptyState'
+import Button from '../../components/ui/Button'
+import SubjectForm from './SubjectForm'
 import type { Subject, SubjectStatus } from '../../types/subject.types'
 
 import type { Teacher } from '../../types/teacher.types'
 import type { Classroom } from '../../types/classroom.types'
-import { getSubjects } from '../../services/subjects.service'
+import { addSubject, getSubjects, updateSubject } from '../../services/subjects.service'
+import type { SubjectInput } from '../../services/subjects.service'
 import { getTeachers } from '../../services/teachers.service'
 import { getClassrooms } from '../../services/classrooms.service'
 
@@ -46,6 +49,8 @@ export default function SubjectsPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [lookupWarning, setLookupWarning] = useState('')
+  const [editing, setEditing] = useState<Subject | null>(null)
+  const [formOpen, setFormOpen] = useState(false)
 
   // Load the real data when the page opens.
   useEffect(() => {
@@ -79,31 +84,16 @@ export default function SubjectsPage() {
     loadData()
   }, [])
 
-  // Calculate the statistics using the loaded subjects.
   const dataReady = !loading && !error
-  let approvedCount = 0
-  const classroomIds: string[] = []
+  const approvedCount = subjects.filter(s => s.status === 'approved').length
+  const approvedPercent = subjects.length ? Math.round(approvedCount / subjects.length * 100) : 0
+  const classroomCount = new Set(subjects.flatMap(s => s.classroomIds)).size
 
-  for (const subject of subjects) {
-    if (subject.status === 'approved') {
-      approvedCount++
-    }
-
-    
-
-    for (const id of subject.classroomIds) {
-      if (!classroomIds.includes(id)) {
-        classroomIds.push(id)
-      }
-    }
+  async function saveSubject(values: SubjectInput) {
+    const saved = editing ? await updateSubject(editing.id, values) : await addSubject(values)
+    setSubjects(previous => (editing ? previous.map(s => s.id === saved.id ? saved : s) : [...previous, saved]).sort((a, b) => a.name.localeCompare(b.name, 'ar')))
+    setFormOpen(false)
   }
-
-  let approvedPercent = 0
-  if (subjects.length > 0) {
-    approvedPercent = Math.round((approvedCount / subjects.length) * 100)
-  }
-
-  const classroomCount = classroomIds.length
 
   // Search and filter subjects.
   const searchText = search.trim().toLowerCase()
@@ -131,30 +121,8 @@ export default function SubjectsPage() {
     return true
   })
 
-  // Find the names that match the IDs in each subject.
-  function getTeacherName(id: string) {
-    if (!id) {
-      return 'غير معيّن'
-    }
-
-    for (const teacher of teachers) {
-      if (teacher.id === id) {
-        return teacher.fullName
-      }
-    }
-
-    return 'غير متاح'
-  }
-
-  function getClassroomName(id: string) {
-    for (const classroom of classrooms) {
-      if (classroom.id === id) {
-        return classroom.name
-      }
-    }
-
-    return 'شعبة غير متاحة'
-  }
+  const getTeacherName = (id: string) => teachers.find(t => t.id === id)?.fullName ?? (id ? 'غير متاح' : 'غير معيّن')
+  const getClassroomName = (id: string) => classrooms.find(c => c.id === id)?.name ?? 'شعبة غير متاحة'
 
   function getStatusColor(subjectStatus: SubjectStatus) {
     if (subjectStatus === 'approved') {
@@ -174,7 +142,7 @@ export default function SubjectsPage() {
         title="إدارة المواد والمناهج التعليمية"
         description="تنظيم الخطط الدراسية، توزيع المناهج، وربط المقررات بالفصول ومعلمي الاختصاص."
         breadcrumb={<span>الرئيسية / المواد والمناهج الدراسية</span>}
-        
+        actions={<Button icon={<Plus size={18} />} disabled={!dataReady || !!lookupWarning} onClick={() => { setEditing(null); setFormOpen(true) }}>إضافة مادة</Button>}
       />
 
       <div className="relative mx-auto -mt-8 max-w-[1440px] space-y-6 px-4 pb-10 md:px-8">
@@ -243,6 +211,7 @@ export default function SubjectsPage() {
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-sm text-muted">حالة الخطة</span>
                   <Badge variant={getStatusColor(subject.status)}>{statusLabels[subject.status]}</Badge>
+                <Button size="sm" variant="outline" icon={<Pencil size={14} />} disabled={!!lookupWarning} onClick={() => { setEditing(subject); setFormOpen(true) }}>تعديل</Button>
                 </div>
               </div>
             </Card>
@@ -252,6 +221,7 @@ export default function SubjectsPage() {
           <Card><EmptyState title={subjects.length === 0 ? 'لا توجد مواد' : 'لا توجد مواد مطابقة'} description={subjects.length === 0 ? 'لا توجد مواد متاحة للعرض حالياً.' : 'جرّب تغيير البحث أو الفلاتر.'} /></Card>
         )}
       </div>
+      {formOpen && <SubjectForm subject={editing} teachers={teachers} classrooms={classrooms} onSave={saveSubject} onClose={() => setFormOpen(false)} />}
     </div>
   )
 }

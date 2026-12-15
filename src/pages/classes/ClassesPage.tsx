@@ -25,6 +25,7 @@ import EmptyState from '../../components/ui/EmptyState'
 import LoadingSpinner from '../../components/ui/LoadingSpinner'
 import Select from '../../components/ui/Select'
 import Table from '../../components/ui/Table'
+import { getAcademicPeriod, todayDate } from '../../constants/academicCalendar'
 import { ROUTES } from '../../constants/routes'
 import { getSession } from '../../services/auth.service'
 import { addClassroom, getClassrooms, updateClassroom } from '../../services/classrooms.service'
@@ -42,7 +43,7 @@ import ClassroomModal from './ClassroomModal'
 import {
   getOccupancy,
   getStatus,
-  gradeOptions,
+  gradesForStage,
   stageLabels,
   stageOptions,
   statusOptions,
@@ -145,8 +146,8 @@ export default function ClassesPage() {
 
   const occupancy = getOccupancy(totalStudents, totalCapacity)
   const vacantCount = classrooms.length - fullCount
-  const remainingSeats = Math.max(totalCapacity - totalStudents, 0)
-  const academicYear = classrooms[0]?.academicYear ?? ''
+  const remainingSeats = classrooms.reduce((sum, c) => sum + Math.max(c.capacity - studentsCount(c), 0), 0)
+  const academicYear = getAcademicPeriod(todayDate())?.academicYear ?? ''
 
   // Search and filters
   const filteredClassrooms = classrooms.filter((classroom) => {
@@ -219,11 +220,13 @@ export default function ClassesPage() {
     }
 
     if (editing) {
+      if (values.capacity < studentsCount(editing)) throw new Error('السعة أقل من عدد الطلاب المسجلين.')
       const saved = await updateClassroom(editing.id, values)
 
       setClassrooms(classrooms.map((classroom) => (classroom.id === saved.id ? saved : classroom)))
       setMessage('تم حفظ تعديلات الفصل بنجاح.')
     } else {
+      if (!academicYear) throw new Error('التاريخ خارج التقويم الأكاديمي المعتمد.')
       const saved = await addClassroom({ ...values, academicYear })
 
       setClassrooms([saved, ...classrooms])
@@ -238,7 +241,7 @@ export default function ClassesPage() {
     <div>
       <PageHeader
         title="إدارة الفصول الدراسية"
-        description={`متابعة وتوزيع الشعب الدراسية، الطاقة الاستيعابية، ورواد الفصول للعام الدراسي ${academicYear}`}
+        description="متابعة وتوزيع الشعب الدراسية، الطاقة الاستيعابية، ورواد الفصول"
         breadcrumb={
           <>
             <Link to={ROUTES.DASHBOARD}>الرئيسية</Link>
@@ -276,7 +279,7 @@ export default function ClassesPage() {
             title="إجمالي الفصول الدراسية"
             value={loading || error ? '—' : classrooms.length}
             unit="شعبة معتمدة"
-            note={`العام الدراسي ${academicYear}`}
+            note={academicYear ? `العام الحالي: ${academicYear}` : 'خارج التقويم الأكاديمي'}
             noteIcon={<CalendarDays size={14} />}
             icon={<Building size={24} />}
           />
@@ -325,12 +328,12 @@ export default function ClassesPage() {
                 aria-label="المرحلة"
                 options={[{ value: 'all', label: 'المرحلة: الكل' }, ...stageOptions]}
                 value={stage}
-                onChange={(event) => changeFilter(setStage, event.target.value)}
+                onChange={(event) => { changeFilter(setStage, event.target.value); setGrade('all') }}
               />
 
               <Select
                 aria-label="الصف"
-                options={[{ value: 'all', label: 'جميع الصفوف' }, ...gradeOptions]}
+                options={[{ value: 'all', label: 'جميع الصفوف' }, ...gradesForStage(stage)]}
                 value={grade}
                 onChange={(event) => changeFilter(setGrade, event.target.value)}
               />

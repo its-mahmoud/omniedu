@@ -8,7 +8,7 @@ import Modal from '../../components/ui/Modal'
 import Select from '../../components/ui/Select'
 import type { Classroom } from '../../types/classroom.types'
 import type { Teacher } from '../../types/teacher.types'
-import { emptyForm, gradeOptions, stageOptions, toForm, validateForm } from './classesData'
+import { emptyForm, gradesForStage, stageOptions, toForm, validateForm } from './classesData'
 import type { ClassroomForm } from './classesData'
 
 interface ClassroomModalProps {
@@ -37,7 +37,7 @@ export default function ClassroomModal({
   }))
 
   function updateField(field: keyof ClassroomForm, value: string) {
-    setForm({ ...form, [field]: value })
+    setForm({ ...form, [field]: value, ...(field === 'stage' ? { gradeLevel: '' } : {}) })
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -119,7 +119,8 @@ export default function ClassroomModal({
             label="الصف الدراسي"
             required
             placeholder="اختر الصف"
-            options={gradeOptions}
+            options={gradesForStage(form.stage)}
+            disabled={!form.stage || saving}
             value={form.gradeLevel}
             onChange={(event) => updateField('gradeLevel', event.target.value)}
             error={errors.gradeLevel}

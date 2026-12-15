@@ -128,47 +128,19 @@ export default function AppsPage() {
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('الكل')
 
-  let linkedCount = 0
-  for (const app of applications) {
-    if (app.path !== '') {
-      linkedCount++
-    }
-  }
-
+  const linkedCount = applications.filter((app) => app.path).length
   const unavailableCount = applications.length - linkedCount
-
   const searchText = search.trim().toLowerCase()
-  const filteredApps: Application[] = []
-
-  for (const app of applications) {
-    const name = app.name.toLowerCase()
-    const description = app.description.toLowerCase()
-    const features = app.features.join(' ').toLowerCase()
-
-    const matchesSearch = name.includes(searchText) ||
-      description.includes(searchText) ||
-      features.includes(searchText)
-
-    const matchesCategory = category === 'الكل' || app.category === category
-
-    if (matchesSearch && matchesCategory) {
-      filteredApps.push(app)
-    }
-  }
+  const filteredApps = applications.filter((app) =>
+    (category === 'الكل' || app.category === category) &&
+    [app.name, app.description, app.features.join(' ')].some((text) =>
+      text.toLowerCase().includes(searchText)
+    )
+  )
 
   function getCategoryCount(categoryName: string) {
-    if (categoryName === 'الكل') {
-      return applications.length
-    }
-
-    let count = 0
-    for (const app of applications) {
-      if (app.category === categoryName) {
-        count++
-      }
-    }
-
-    return count
+    return categoryName === 'الكل' ? applications.length :
+      applications.filter((app) => app.category === categoryName).length
   }
 
   return (
