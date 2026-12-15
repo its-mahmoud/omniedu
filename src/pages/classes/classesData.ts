@@ -36,6 +36,13 @@ export const gradeOptions = [
   { value: '12', label: 'الصف الثاني عشر' },
 ]
 
+export function gradesForStage(stage: string) {
+  return gradeOptions.filter(({ value }) => {
+    const grade = Number(value)
+    return stage === 'primary' ? grade <= 6 : stage === 'middle' ? grade >= 7 && grade <= 9 : stage === 'secondary' ? grade >= 10 : true
+  })
+}
+
 export const statusOptions = [
   { value: 'full', label: 'نشط ومكتمل' },
   { value: 'available', label: 'متاح للتسجيل' },
@@ -79,13 +86,13 @@ export function validateForm(form: ClassroomForm) {
 
   if (!form.name.trim()) errors.name = 'اسم الفصل مطلوب'
   if (!form.stage) errors.stage = 'اختر المرحلة الدراسية'
-  if (!form.gradeLevel) errors.gradeLevel = 'اختر الصف الدراسي'
+  if (!gradesForStage(form.stage).some(option => option.value === form.gradeLevel)) errors.gradeLevel = 'اختر صفاً مناسباً للمرحلة'
   if (!form.room.trim()) errors.room = 'رقم القاعة مطلوب'
   if (!form.homeroomTeacherId) errors.homeroomTeacherId = 'اختر رائد الفصل'
 
   if (!form.capacity) {
     errors.capacity = 'الطاقة الاستيعابية مطلوبة'
-  } else if (capacity < 10 || capacity > 50) {
+  } else if (!Number.isInteger(capacity) || capacity < 10 || capacity > 50) {
     errors.capacity = 'يجب أن تكون بين 10 و 50 مقعداً'
   }
 

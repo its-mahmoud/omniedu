@@ -97,7 +97,7 @@ export default function ContactPage() {
 
                 <div className="flex justify-center">
                 <Button type="submit" size="lg">
-                   إرسال الرسالة
+                   التحقق من البيانات
                 </Button>
                   </div>
               <p role="status" className="text-sm leading-relaxed font-semibold text-ink">

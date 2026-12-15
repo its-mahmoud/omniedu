@@ -5,6 +5,7 @@ import {
   Search,
   Bell,
   Settings,
+  LogOut,
   Menu,
   X,
 } from 'lucide-react'
@@ -12,9 +13,25 @@ import {
 import { DASHBOARD_NAVIGATION } from '../../constants/navigation'
 import Logo from './Logo'
 import Avatar from '../common/Avatar'
+import { signOut } from '../../services/auth.service'
+import Alert from '../ui/Alert'
 
-export default function DashboardNavbar() {
+export default function DashboardNavbar({ userName }: { userName: string }) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [signingOut, setSigningOut] = useState(false)
+  const [error, setError] = useState('')
+
+  async function handleSignOut() {
+    setSigningOut(true)
+    setError('')
+    try {
+      await signOut()
+    } catch {
+      setError('تعذر تسجيل الخروج. حاول مرة أخرى.')
+    } finally {
+      setSigningOut(false)
+    }
+  }
 
   return (
     <header className="relative z-30 w-full bg-navy">
@@ -105,19 +122,25 @@ export default function DashboardNavbar() {
           {/* User profile */}
           <div className="flex items-center gap-3 ps-2">
             <div className="hidden text-left sm:block">
-              <p className="whitespace-nowrap text-sm font-bold leading-tight text-white">
-                محمود داموني
+              <p className="max-w-40 truncate text-sm font-bold leading-tight text-white">
+                {userName}
               </p>
 
               <p className="text-xs text-slate-400">
-                مشرف النظام
+                حساب المستخدم
               </p>
             </div>
 
             <div className="flex size-10 items-center justify-center overflow-hidden rounded-full border-2 border-brand">
-              <Avatar name="محمود داموني" size="md" />
+              <Avatar name={userName} size="md" />
             </div>
           </div>
+
+          <button type="button" title="تسجيل الخروج" aria-label="تسجيل الخروج"
+            disabled={signingOut} onClick={handleSignOut}
+            className="flex size-10 items-center justify-center rounded-lg text-white hover:bg-navy-soft disabled:opacity-50">
+            <LogOut size={20} />
+          </button>
 
           {/* Mobile menu button */}
           <button
@@ -132,6 +155,8 @@ export default function DashboardNavbar() {
           </button>
         </div>
       </div>
+
+      {error && <Alert variant="error" onClose={() => setError('')}>{error}</Alert>}
 
       {/* Mobile navigation */}
       {menuOpen && (

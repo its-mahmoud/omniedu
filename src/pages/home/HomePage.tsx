@@ -1,20 +1,9 @@
+import { ArrowLeft } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import Button from '../../components/ui/Button'
 import { ROUTES } from '../../constants/routes'
 import HeroIllustration from './HeroIllustration'
 import HomeFeatures from './HomeFeatures'
-
-interface TrustMetric {
-  value: string
-  label: string
-}
-
-// Sample statistics from the design reference.
-const trustMetrics: TrustMetric[] = [
-  { value: '+50 ألف', label: 'طالب نشط' },
-  { value: '+1,200', label: 'مؤسسة ومدرسة' },
-  { value: '4.9', label: 'تقييم الطلاب'},
-]
 
 export default function HomePage() {
   const navigate = useNavigate()
@@ -23,13 +12,11 @@ export default function HomePage() {
     navigate(ROUTES.LOGIN)
   }
 
-
   return (
     <div className="flex min-h-[calc(100svh-5rem)] flex-col bg-surface">
       <section aria-labelledby="home-title" className="flex flex-1 items-center py-10 lg:pt-24 lg:pb-12 xl:pt-36">
         <div className="mx-auto grid w-full max-w-[1440px] items-center gap-10 px-6 lg:grid-cols-2 lg:gap-12 lg:px-14">
           <div className="min-w-0">
-            
             <h1 id="home-title" className="mb-5 text-4xl leading-tight font-black tracking-tight text-ink sm:text-5xl xl:text-[54px]">
               يمكنك تعلم واكتساب{' '}
               <span className="inline-block border-b-4 border-brand text-brand-dark">
@@ -45,21 +32,9 @@ export default function HomePage() {
             <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:flex-wrap">
               <Button size="lg" className="min-h-[52px]! rounded-xl! px-8!" onClick={startLearning}>
                 ابدأ التعلم الآن
-                <span className="text-xl leading-none" aria-hidden="true">←</span>
+                <ArrowLeft size={20} aria-hidden="true" />
               </Button>
             </div>
-
-            <dl className="grid max-w-lg grid-cols-3 gap-2 border-t border-line pt-6 sm:gap-6">
-              {trustMetrics.map((metric, index) => (
-                <div key={metric.label} className={index === 0 ? 'min-w-0' : 'min-w-0 border-s border-line ps-2 sm:ps-6'}>
-                  <dt className="sr-only">{metric.label}</dt>
-                  <dd className="flex items-center gap-1 text-xl leading-tight font-black text-navy sm:text-2xl xl:text-3xl">
-                    <bdi>{metric.value}</bdi>
-                  </dd>
-                  <dd className="mt-1 text-xs font-semibold text-muted sm:text-sm" aria-hidden="true">{metric.label}</dd>
-                </div>
-              ))}
-            </dl>
           </div>
 
           <HeroIllustration />

@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft, CircleHelp } from 'lucide-react'
 import Logo from '../../components/layout/Logo'
 import Alert from '../../components/ui/Alert'
 import Button from '../../components/ui/Button'
-import Checkbox from '../../components/ui/Checkbox'
 import Input from '../../components/ui/Input'
 import { ROUTES } from '../../constants/routes'
 import type { LoginCredentials } from '../../types/user.types'
@@ -28,7 +27,6 @@ export default function LoginPage() {
   const [values, setValues] = useState<LoginCredentials>(initialValues)
   const [errors, setErrors] = useState<LoginErrors>({})
   const [submitted, setSubmitted] = useState(false)
-  const [remember, setRemember] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [loginError, setLoginError] = useState('')
 
@@ -60,7 +58,7 @@ export default function LoginPage() {
     // Sign in with Supabase Auth using the existing auth service.
     try {
       await signIn(values.email.trim(), values.password)
-      navigate(ROUTES.APPS)
+      navigate(ROUTES.APPS, { replace: true })
     } catch (err) {
       const message = err instanceof Error ? err.message : ''
 
@@ -80,9 +78,8 @@ export default function LoginPage() {
       <header className="flex w-full items-center justify-between gap-4 px-6 py-6 lg:px-16">
         <Logo variant="public" />
 
-        <a
-          href="#"
-          onClick={(event) => event.preventDefault()}
+        <Link
+          to={ROUTES.CONTACT}
           className="group flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-line bg-card/80 px-5 py-2.5 text-xs font-semibold text-navy shadow-sm transition-all hover:bg-card hover:shadow-md md:text-sm"
         >
           <CircleHelp
@@ -91,7 +88,7 @@ export default function LoginPage() {
             className="text-muted transition-colors group-hover:text-brand"
           />
           بحاجة لمساعدة؟
-        </a>
+        </Link>
       </header>
 
       {/* Main content */}
@@ -173,13 +170,9 @@ export default function LoginPage() {
                       كلمة المرور
                     </label>
 
-                    <a
-                      href="#"
-                      onClick={(event) => event.preventDefault()}
-                      className="text-xs font-semibold text-muted transition-colors hover:text-navy"
-                    >
-                      نسيت كلمة المرور؟
-                    </a>
+                    <span className="text-xs text-muted" title="استعادة كلمة المرور غير متاحة حالياً">
+                      نسيت كلمة المرور؟ (غير متاح)
+                    </span>
                   </div>
 
                   <Input
@@ -194,15 +187,6 @@ export default function LoginPage() {
                     error={errors.password}
                     disabled={isSubmitting}
                     className={inputClassName}
-                  />
-                </div>
-
-                <div className="pt-1">
-                  <Checkbox
-                    label="تذكّر لمدة 30 يوماً"
-                    checked={remember}
-                    onChange={(event) => setRemember(event.target.checked)}
-                    disabled={isSubmitting}
                   />
                 </div>
 
