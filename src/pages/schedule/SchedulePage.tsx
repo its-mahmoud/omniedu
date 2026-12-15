@@ -131,7 +131,7 @@ export default function SchedulePage() {
         {loading ? <Card><LoadingSpinner label="جاري تحميل الجدول"/></Card> : error ? <Alert variant="error" title="تعذر تحميل الجدول">{error}<Button variant="outline" onClick={() => { setError(''); setLoading(true); setReload(n => n + 1) }}>إعادة المحاولة</Button></Alert> : <>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard title="إجمالي الحصص المجدولة" value={weekLessons.length} icon={<CalendarDays/>} description="في الأسبوع المحدد"/>
-            <StatCard title="معدل استغلال القاعات" value={`${utilization}%`} icon={<DoorOpen/>} className="bg-brand!" description="من الفترات السبع"/>
+            <StatCard title="معدل استغلال القاعات" value={`${utilization}%`} icon={<DoorOpen/>} className="!bg-brand !border-0 !ring-0" description="من الفترات السبع"/>
             <StatCard title="تعارضات الجداول النشطة" value={conflicts.length} icon={<ShieldCheck/>} description="صف / معلم / قاعة"/>
             <StatCard title="حصص الاحتياط والبدائل" value={substitutes} icon={<Users/>} description="حصص لها معلم بديل"/>
           </div>
