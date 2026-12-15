@@ -144,7 +144,7 @@ export default function GradesPage() {
     finally { setSaving(false) }
   }
   function exportCsv() {
-    const escape = (value: unknown) => { const text = String(value ?? ''); return `"${(/^[\s]*[=+@\-]/.test(text) ? "'" + text : text).replaceAll('"', '""')}"` }
+    const escape = (value: unknown) => { const text = String(value ?? ''); return `"${(/^[\s]*[=+@-]/.test(text) ? "'" + text : text).replaceAll('"', '""')}"` }
     const lines = [['الطالب', 'الصف', 'المادة', 'الفصل الدراسي', 'السنة', 'التقييم', 'العلامة', 'الدرجة القصوى', 'الحالة'], ...rows.flatMap(row => row.records.map(g => [studentName(g.studentId), className(g.classroomId), subjectName(g.subjectId), semesters.find(s => s.value === g.semester)?.label, g.academicYear, assessments.find(a => a.value === g.assessmentType)?.label, g.score, g.maxScore, statuses.find(s => s.value === g.status)?.label]))]
     const url = URL.createObjectURL(new Blob(['\ufeff' + lines.map(line => line.map(escape).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }))
     const link = document.createElement('a'); link.href = url; link.download = 'grades.csv'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000)
