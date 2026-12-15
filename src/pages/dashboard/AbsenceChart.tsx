@@ -1,34 +1,43 @@
 import Card from '../../components/ui/Card'
-import type { DayAbsence } from './dashboardData'
+import type { Attendance } from '../../types/attendance.types'
+import { weekDays } from './dashboardData'
 
 interface AbsenceChartProps {
-  data: DayAbsence[]
+  attendance: Attendance[]
 }
 
-export default function AbsenceChart({ data }: AbsenceChartProps) {
-  // Find the day with the highest absence to highlight it.
-  let maxCount = 0
+export default function AbsenceChart({ attendance }: AbsenceChartProps) {
+  // Count absent records for each school day (Sunday to Thursday).
+  const counts = [0, 0, 0, 0, 0]
 
-  data.forEach((item) => {
-    if (item.count > maxCount) {
-      maxCount = item.count
+  attendance.forEach((record) => {
+    const day = new Date(record.date).getUTCDay()
+
+    if (record.status === 'absent' && day < 5) {
+      counts[day]++
     }
   })
 
+  let maxCount = 0
+
+  counts.forEach((count) => {
+    if (count > maxCount) maxCount = count
+  })
+
   return (
-    <Card title="الغياب الأسبوعي" description="عدد الطلاب الغائبين في كل يوم">
+    <Card title="الغياب حسب أيام الأسبوع" description="مجموع حالات الغياب المسجلة في كل يوم">
       <div className="space-y-4">
-        {data.map((item) => (
-          <div key={item.day}>
+        {weekDays.map((day, index) => (
+          <div key={day}>
             <div className="mb-1.5 flex items-center justify-between text-xs">
-              <span className="text-muted">{item.day}</span>
-              <span className="font-bold text-ink">{item.count} طلاب</span>
+              <span className="text-muted">{day}</span>
+              <span className="font-bold text-ink">{counts[index]} حالة</span>
             </div>
 
             <div className="h-2 w-full overflow-hidden rounded-full bg-[#E7ECF1]">
               <div
-                className={`h-full rounded-full ${item.count === maxCount ? 'bg-brand' : 'bg-navy-soft'}`}
-                style={{ width: `${(item.count / maxCount) * 100}%` }}
+                className={`h-full rounded-full ${counts[index] === maxCount && maxCount > 0 ? 'bg-brand' : 'bg-navy-soft'}`}
+                style={{ width: maxCount > 0 ? `${(counts[index] / maxCount) * 100}%` : '0%' }}
               />
             </div>
           </div>

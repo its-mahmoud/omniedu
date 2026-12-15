@@ -1,52 +1,46 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Check } from 'lucide-react'
+import Alert from '../../components/ui/Alert'
 import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
 import Modal from '../../components/ui/Modal'
 import Select from '../../components/ui/Select'
-import {
-  emptyForm,
-  gradeOptions,
-  stageOptions,
-  teacherOptions,
-  validateForm,
-} from './classesData'
-import type { ClassroomForm, ClassroomItem } from './classesData'
+import type { Classroom } from '../../types/classroom.types'
+import type { Teacher } from '../../types/teacher.types'
+import { emptyForm, gradeOptions, stageOptions, toForm, validateForm } from './classesData'
+import type { ClassroomForm } from './classesData'
 
 interface ClassroomModalProps {
-  classroom: ClassroomItem | null
+  classroom: Classroom | null
+  teachers: Teacher[]
   onClose: () => void
-  onSave: (form: ClassroomForm) => void
+  onSave: (form: ClassroomForm) => Promise<void>
 }
 
 export default function ClassroomModal({
   classroom,
+  teachers,
   onClose,
   onSave,
 }: ClassroomModalProps) {
   const isEdit = classroom !== null
 
-  // Fill the form with the classroom data when editing.
-  const [form, setForm] = useState<ClassroomForm>(
-    classroom
-      ? {
-          name: classroom.name,
-          stage: classroom.stage,
-          gradeLevel: String(classroom.gradeLevel),
-          room: classroom.room,
-          capacity: String(classroom.capacity),
-          homeroomTeacherId: classroom.homeroomTeacherId,
-        }
-      : emptyForm
-  )
+  const [form, setForm] = useState<ClassroomForm>(classroom ? toForm(classroom) : emptyForm)
   const [errors, setErrors] = useState<Partial<ClassroomForm>>({})
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState('')
+
+  const teacherOptions = teachers.map((teacher) => ({
+    value: teacher.id,
+    label: `${teacher.fullName} (${teacher.specialization})`,
+  }))
 
   function updateField(field: keyof ClassroomForm, value: string) {
     setForm({ ...form, [field]: value })
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     const formErrors = validateForm(form)
@@ -54,22 +48,40 @@ export default function ClassroomModal({
 
     if (Object.keys(formErrors).length > 0) return
 
-    onSave(form)
+    setSaving(true)
+    setSaveError('')
+
+    // The page saves the data in Supabase. If it fails, show the error here.
+    try {
+      await onSave(form)
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'تعذر حفظ البيانات.')
+      setSaving(false)
+    }
   }
 
   return (
     <Modal
       open
-      onClose={onClose}
+      onClose={() => {
+        if (!saving) onClose()
+      }}
+      closeOnBackdrop={!saving}
+      closeOnEscape={!saving}
       title={isEdit ? 'تعديل بيانات الفصل' : 'إضافة فصل دراسي جديد'}
       description="أدخل بيانات الفصل وحدد طاقته الاستيعابية ورائد الفصل"
       footer={
         <>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" onClick={onClose} disabled={saving}>
             إلغاء
           </Button>
 
-          <Button type="submit" form="classroom-form" icon={<Check size={18} />}>
+          <Button
+            type="submit"
+            form="classroom-form"
+            icon={<Check size={18} />}
+            loading={saving}
+          >
             {isEdit ? 'حفظ التعديلات' : 'تأكيد وإضافة الفصل'}
           </Button>
         </>
@@ -81,6 +93,8 @@ export default function ClassroomModal({
         onSubmit={handleSubmit}
         className="space-y-4"
       >
+        {saveError && <Alert variant="error">{saveError}</Alert>}
+
         <Input
           label="اسم الفصل والشعبة"
           required

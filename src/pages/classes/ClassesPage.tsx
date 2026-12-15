@@ -1,9 +1,9 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   Armchair,
-  BookOpen,
   Building,
+  CalendarDays,
   ChartPie,
   ChevronLeft,
   CircleCheck,
@@ -13,7 +13,6 @@ import {
   List,
   ListFilter,
   Plus,
-  TrendingUp,
   Users,
 } from 'lucide-react'
 import PageHeader from '../../components/common/PageHeader'
@@ -23,30 +22,44 @@ import Alert from '../../components/ui/Alert'
 import Badge from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
 import EmptyState from '../../components/ui/EmptyState'
+import LoadingSpinner from '../../components/ui/LoadingSpinner'
 import Select from '../../components/ui/Select'
 import Table from '../../components/ui/Table'
-import type { TableColumn } from '../../components/ui/Table'
 import { ROUTES } from '../../constants/routes'
+import { getSession } from '../../services/auth.service'
+import { addClassroom, getClassrooms, updateClassroom } from '../../services/classrooms.service'
+import { getStudents } from '../../services/students.service'
+import { getSubjects } from '../../services/subjects.service'
+import { getTeachers } from '../../services/teachers.service'
+import type { Classroom } from '../../types/classroom.types'
 import type { EducationStage } from '../../types/common.types'
+import type { Student } from '../../types/student.types'
+import type { Subject } from '../../types/subject.types'
+import type { Teacher } from '../../types/teacher.types'
 import ClassesStatCard from './ClassesStatCard'
 import ClassroomCard from './ClassroomCard'
 import ClassroomModal from './ClassroomModal'
 import {
-  gradeOptions,
   getOccupancy,
   getStatus,
-  getTeacher,
-  sampleClassrooms,
+  gradeOptions,
   stageLabels,
   stageOptions,
   statusOptions,
 } from './classesData'
-import type { ClassroomForm, ClassroomItem } from './classesData'
+import type { ClassroomForm } from './classesData'
 
 export default function ClassesPage() {
   const navigate = useNavigate()
 
-  const [classrooms, setClassrooms] = useState<ClassroomItem[]>(sampleClassrooms)
+  const [classrooms, setClassrooms] = useState<Classroom[]>([])
+  const [teachers, setTeachers] = useState<Teacher[]>([])
+  const [students, setStudents] = useState<Student[]>([])
+  const [subjects, setSubjects] = useState<Subject[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [reload, setReload] = useState(0)
+
   const [search, setSearch] = useState('')
   const [stage, setStage] = useState('all')
   const [grade, setGrade] = useState('all')
@@ -55,8 +68,66 @@ export default function ClassesPage() {
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(6)
   const [modalOpen, setModalOpen] = useState(false)
-  const [editing, setEditing] = useState<ClassroomItem | null>(null)
+  const [editing, setEditing] = useState<Classroom | null>(null)
   const [message, setMessage] = useState('')
+  const [needLogin, setNeedLogin] = useState(false)
+
+  // Load all the data the page needs from Supabase.
+  useEffect(() => {
+    let active = true
+
+    Promise.all([getClassrooms(), getTeachers(), getStudents(), getSubjects()])
+      .then(([classroomsData, teachersData, studentsData, subjectsData]) => {
+        if (!active) return
+        setClassrooms(classroomsData)
+        setTeachers(teachersData)
+        setStudents(studentsData)
+        setSubjects(subjectsData)
+      })
+      .catch((err) => {
+        if (active) setError(err instanceof Error ? err.message : 'تعذر تحميل البيانات.')
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [reload])
+
+  function retry() {
+    setLoading(true)
+    setError('')
+    setReload(reload + 1)
+  }
+
+  // Helpers that read from the loaded data
+  function studentsCount(classroom: Classroom) {
+    return students.filter(
+      (student) => student.classroomId === classroom.id && student.status !== 'transferred'
+    ).length
+  }
+
+  function weeklyLessons(classroom: Classroom) {
+    let total = 0
+
+    subjects.forEach((subject) => {
+      if (subject.classroomIds.includes(classroom.id)) {
+        total += subject.weeklyLessons
+      }
+    })
+
+    return total
+  }
+
+  function teacherOf(classroom: Classroom) {
+    return teachers.find((teacher) => teacher.id === classroom.homeroomTeacherId)
+  }
+
+  function statusOf(classroom: Classroom) {
+    return getStatus(studentsCount(classroom), classroom.capacity)
+  }
 
   // Statistics for all classrooms
   let totalStudents = 0
@@ -64,21 +135,22 @@ export default function ClassesPage() {
   let fullCount = 0
 
   classrooms.forEach((classroom) => {
-    totalStudents += classroom.students
+    totalStudents += studentsCount(classroom)
     totalCapacity += classroom.capacity
 
-    if (getStatus(classroom) === 'full') {
+    if (statusOf(classroom) === 'full') {
       fullCount++
     }
   })
 
-  const occupancy = Math.round((totalStudents / totalCapacity) * 100)
+  const occupancy = getOccupancy(totalStudents, totalCapacity)
   const vacantCount = classrooms.length - fullCount
-  const remainingSeats = totalCapacity - totalStudents
+  const remainingSeats = Math.max(totalCapacity - totalStudents, 0)
+  const academicYear = classrooms[0]?.academicYear ?? ''
 
   // Search and filters
   const filteredClassrooms = classrooms.filter((classroom) => {
-    const teacherName = getTeacher(classroom.homeroomTeacherId)?.fullName ?? ''
+    const teacherName = teacherOf(classroom)?.fullName ?? ''
     const text = search.trim()
 
     const matchesSearch =
@@ -88,7 +160,7 @@ export default function ClassesPage() {
 
     const matchesStage = stage === 'all' || classroom.stage === stage
     const matchesGrade = grade === 'all' || String(classroom.gradeLevel) === grade
-    const matchesStatus = status === 'all' || getStatus(classroom) === status
+    const matchesStatus = status === 'all' || statusOf(classroom) === status
 
     return matchesSearch && matchesStage && matchesGrade && matchesStatus
   })
@@ -111,14 +183,24 @@ export default function ClassesPage() {
     setPage(1)
   }
 
-  function openAddModal() {
-    setEditing(null)
-    setModalOpen(true)
-  }
+  // Saving needs a logged in user, so check the session first.
+  async function openModal(classroom: Classroom | null) {
+    setMessage('')
+    setNeedLogin(false)
 
-  function openEditModal(classroom: ClassroomItem) {
-    setEditing(classroom)
-    setModalOpen(true)
+    try {
+      const session = await getSession()
+
+      if (!session) {
+        setNeedLogin(true)
+        return
+      }
+
+      setEditing(classroom)
+      setModalOpen(true)
+    } catch {
+      setNeedLogin(true)
+    }
   }
 
   function closeModal() {
@@ -126,7 +208,7 @@ export default function ClassesPage() {
     setEditing(null)
   }
 
-  function saveClassroom(form: ClassroomForm) {
+  async function saveClassroom(form: ClassroomForm) {
     const values = {
       name: form.name.trim(),
       stage: form.stage as EducationStage,
@@ -137,23 +219,14 @@ export default function ClassesPage() {
     }
 
     if (editing) {
-      setClassrooms(
-        classrooms.map((classroom) =>
-          classroom.id === editing.id ? { ...classroom, ...values } : classroom
-        )
-      )
+      const saved = await updateClassroom(editing.id, values)
+
+      setClassrooms(classrooms.map((classroom) => (classroom.id === saved.id ? saved : classroom)))
       setMessage('تم حفظ تعديلات الفصل بنجاح.')
     } else {
-      const newClassroom: ClassroomItem = {
-        ...values,
-        id: `c${classrooms.length + 1}`,
-        academicYear: '2024 - 2025',
-        students: 0,
-        weeklyLessons: 30,
-        icon: BookOpen,
-      }
+      const saved = await addClassroom({ ...values, academicYear })
 
-      setClassrooms([newClassroom, ...classrooms])
+      setClassrooms([saved, ...classrooms])
       setPage(1)
       setMessage('تمت إضافة الفصل الجديد بنجاح.')
     }
@@ -161,64 +234,14 @@ export default function ClassesPage() {
     closeModal()
   }
 
-  const columns: TableColumn<ClassroomItem>[] = [
-    {
-      key: 'name',
-      header: 'الفصل',
-      render: (classroom) => <span className="font-bold">{classroom.name}</span>,
-    },
-    {
-      key: 'stage',
-      header: 'المرحلة',
-      render: (classroom) => stageLabels[classroom.stage],
-    },
-    {
-      key: 'room',
-      header: 'القاعة',
-      render: (classroom) => classroom.room,
-    },
-    {
-      key: 'teacher',
-      header: 'رائد الفصل',
-      render: (classroom) => getTeacher(classroom.homeroomTeacherId)?.fullName,
-    },
-    {
-      key: 'capacity',
-      header: 'الطلاب',
-      render: (classroom) => `${classroom.students} / ${classroom.capacity}`,
-    },
-    {
-      key: 'occupancy',
-      header: 'الإشغال',
-      render: (classroom) => (
-        <Badge variant={getOccupancy(classroom) === 100 ? 'success' : 'neutral'}>
-          {getOccupancy(classroom)}%
-        </Badge>
-      ),
-    },
-    {
-      key: 'actions',
-      header: 'الإجراءات',
-      render: (classroom) => (
-        <button
-          type="button"
-          onClick={() => openEditModal(classroom)}
-          className="h-8 rounded-lg bg-navy-soft px-2.5 text-xs font-semibold text-white hover:bg-navy"
-        >
-          التفاصيل
-        </button>
-      ),
-    },
-  ]
-
   return (
     <div>
       <PageHeader
         title="إدارة الفصول الدراسية"
-        description="متابعة وتوزيع الشعب الدراسية، الطاقة الاستيعابية، ورواد الفصول للعام الدراسي الحالي 2024 - 2025"
+        description={`متابعة وتوزيع الشعب الدراسية، الطاقة الاستيعابية، ورواد الفصول للعام الدراسي ${academicYear}`}
         breadcrumb={
           <>
-            <span>الرئيسية</span>
+            <Link to={ROUTES.DASHBOARD}>الرئيسية</Link>
             <ChevronLeft size={14} />
             <span className="font-semibold text-brand">الفصول الدراسية</span>
           </>
@@ -234,7 +257,11 @@ export default function ClassesPage() {
               تصدير القوائم
             </Button>
 
-            <Button icon={<Plus size={20} />} onClick={openAddModal}>
+            <Button
+              icon={<Plus size={20} />}
+              disabled={loading || !!error}
+              onClick={() => openModal(null)}
+            >
               إضافة فصل جديد
             </Button>
           </>
@@ -247,18 +274,18 @@ export default function ClassesPage() {
         <section className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <ClassesStatCard
             title="إجمالي الفصول الدراسية"
-            value={classrooms.length}
+            value={loading || error ? '—' : classrooms.length}
             unit="شعبة معتمدة"
-            note="+2 فصول عن العام الماضي"
-            noteIcon={<TrendingUp size={14} />}
+            note={`العام الدراسي ${academicYear}`}
+            noteIcon={<CalendarDays size={14} />}
             icon={<Building size={24} />}
           />
 
           <ClassesStatCard
             featured
             title="نسبة الإشغال الكلي"
-            value={`${occupancy}%`}
-            unit="معدل ممتاز"
+            value={loading || error ? '—' : `${occupancy}%`}
+            unit="من المقاعد"
             note={`${totalStudents} / ${totalCapacity} طالب`}
             noteIcon={<ChartPie size={14} />}
             icon={<Users size={24} />}
@@ -266,7 +293,7 @@ export default function ClassesPage() {
 
           <ClassesStatCard
             title="فصول مكتملة السعة"
-            value={fullCount}
+            value={loading || error ? '—' : fullCount}
             unit="فصل ممتلئ"
             note="طاقة استيعابية 100%"
             noteIcon={<CircleCheck size={14} />}
@@ -275,7 +302,7 @@ export default function ClassesPage() {
 
           <ClassesStatCard
             title="فصول شاغرة جزئياً"
-            value={vacantCount}
+            value={loading || error ? '—' : vacantCount}
             unit="فصول متاحة"
             note={`${remainingSeats} مقعد متبقٍ للتسجيل`}
             noteIcon={<Armchair size={14} />}
@@ -358,30 +385,37 @@ export default function ClassesPage() {
         </section>
 
         {message && (
-          <Alert
-            variant="success"
-            className="mb-6"
-            onClose={() => setMessage('')}
-          >
+          <Alert variant="success" className="mb-6" onClose={() => setMessage('')}>
             {message}
           </Alert>
         )}
 
-        {/* Classrooms */}
-        {view === 'grid' && pageClassrooms.length > 0 && (
-          <section className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {pageClassrooms.map((classroom) => (
-              <ClassroomCard
-                key={classroom.id}
-                classroom={classroom}
-                onDetails={() => openEditModal(classroom)}
-                onSchedule={() => navigate(ROUTES.SCHEDULE)}
-              />
-            ))}
-          </section>
+        {needLogin && (
+          <Alert variant="info" className="mb-6" onClose={() => setNeedLogin(false)}>
+            يجب تسجيل الدخول لإضافة الفصول أو تعديلها.{' '}
+            <button
+              type="button"
+              onClick={() => navigate(ROUTES.LOGIN)}
+              className="font-bold underline"
+            >
+              تسجيل الدخول
+            </button>
+          </Alert>
         )}
 
-        {view === 'grid' && pageClassrooms.length === 0 && (
+        {/* Classrooms */}
+        {loading ? (
+          <LoadingSpinner label="جاري تحميل الفصول الدراسية..." className="py-20" />
+        ) : error ? (
+          <Alert variant="error" title="تعذر تحميل البيانات">
+            {error}
+            <div className="mt-3">
+              <Button variant="outline" onClick={retry}>
+                إعادة المحاولة
+              </Button>
+            </div>
+          </Alert>
+        ) : pageClassrooms.length === 0 ? (
           <div className="rounded-xl border border-line bg-card shadow-card">
             <EmptyState
               title="لا توجد فصول مطابقة"
@@ -393,43 +427,104 @@ export default function ClassesPage() {
               }
             />
           </div>
-        )}
-
-        {view === 'list' && (
+        ) : view === 'grid' ? (
+          <section className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {pageClassrooms.map((classroom) => (
+              <ClassroomCard
+                key={classroom.id}
+                classroom={classroom}
+                teacher={teacherOf(classroom)}
+                students={studentsCount(classroom)}
+                weeklyLessons={weeklyLessons(classroom)}
+                onDetails={() => openModal(classroom)}
+                onSchedule={() => navigate(ROUTES.SCHEDULE)}
+              />
+            ))}
+          </section>
+        ) : (
           <Table
-            columns={columns}
+            ariaLabel="جدول الفصول الدراسية"
             data={pageClassrooms}
             rowKey={(classroom) => classroom.id}
-            ariaLabel="جدول الفصول الدراسية"
-            emptyTitle="لا توجد فصول مطابقة"
-            emptyDescription="جرّب تغيير كلمات البحث أو إعادة ضبط الفلاتر."
+            columns={[
+              {
+                key: 'name',
+                header: 'الفصل',
+                render: (classroom) => <span className="font-bold">{classroom.name}</span>,
+              },
+              {
+                key: 'stage',
+                header: 'المرحلة',
+                render: (classroom) => stageLabels[classroom.stage],
+              },
+              {
+                key: 'room',
+                header: 'القاعة',
+                render: (classroom) => classroom.room,
+              },
+              {
+                key: 'teacher',
+                header: 'رائد الفصل',
+                render: (classroom) => teacherOf(classroom)?.fullName ?? 'غير محدد',
+              },
+              {
+                key: 'capacity',
+                header: 'الطلاب',
+                render: (classroom) => `${studentsCount(classroom)} / ${classroom.capacity}`,
+              },
+              {
+                key: 'occupancy',
+                header: 'الإشغال',
+                render: (classroom) => (
+                  <Badge variant={statusOf(classroom) === 'full' ? 'success' : 'neutral'}>
+                    {getOccupancy(studentsCount(classroom), classroom.capacity)}%
+                  </Badge>
+                ),
+              },
+              {
+                key: 'actions',
+                header: 'الإجراءات',
+                render: (classroom) => (
+                  <button
+                    type="button"
+                    onClick={() => openModal(classroom)}
+                    className="h-8 rounded-lg bg-navy-soft px-2.5 text-xs font-semibold text-white hover:bg-navy"
+                  >
+                    التفاصيل
+                  </button>
+                ),
+              },
+            ]}
           />
         )}
 
         {/* Pagination */}
-        <div className="mt-8 flex flex-col items-center justify-between gap-2 rounded-xl border border-line bg-card px-4 shadow-card sm:flex-row">
-          <p className="pt-3 text-sm text-muted sm:pt-0">
-            عرض <span className="font-bold text-ink">{pageClassrooms.length}</span> من أصل{' '}
-            <span className="font-bold text-ink">{filteredClassrooms.length}</span> فصل دراسي
-          </p>
+        {!loading && !error && filteredClassrooms.length > 0 && (
+          <div className="mt-8 flex flex-col items-center justify-between gap-2 rounded-xl border border-line bg-card px-4 shadow-card sm:flex-row">
+            <p className="pt-3 text-sm text-muted sm:pt-0">
+              عرض <span className="font-bold text-ink">{pageClassrooms.length}</span> من أصل{' '}
+              <span className="font-bold text-ink">{filteredClassrooms.length}</span> فصل دراسي
+            </p>
 
-          <Pagination
-            page={page}
-            pageSize={pageSize}
-            totalItems={filteredClassrooms.length}
-            onPageChange={setPage}
-            onPageSizeChange={(size) => {
-              setPageSize(size)
-              setPage(1)
-            }}
-            pageSizeOptions={[6, 12, 24]}
-          />
-        </div>
+            <Pagination
+              page={page}
+              pageSize={pageSize}
+              totalItems={filteredClassrooms.length}
+              onPageChange={setPage}
+              onPageSizeChange={(size) => {
+                setPageSize(size)
+                setPage(1)
+              }}
+              pageSizeOptions={[6, 12, 24]}
+            />
+          </div>
+        )}
       </div>
 
       {modalOpen && (
         <ClassroomModal
           classroom={editing}
+          teachers={teachers}
           onClose={closeModal}
           onSave={saveClassroom}
         />
