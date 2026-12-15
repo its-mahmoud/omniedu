@@ -2,6 +2,10 @@ import { ROUTES } from './routes'
 
 export const DASHBOARD_NAVIGATION = [
   {
+    label: 'التطبيقات',
+    path: ROUTES.APPS,
+  },
+  {
     label: 'نظرة عامة',
     path: ROUTES.DASHBOARD,
   },
@@ -16,10 +20,6 @@ export const DASHBOARD_NAVIGATION = [
   {
     label: 'الفصول',
     path: ROUTES.CLASSES,
-  },
-  {
-    label: 'التقارير',
-    path: ROUTES.REPORTS,
   },
 ]
 

@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { getAcademicPeriod, getAcademicWeek, todayDate } from '../../constants/academicCalendar'
-import { CalendarDays, DoorOpen, ShieldCheck, Users, Plus, Printer, ChevronLeft, ChevronRight, UserRound, MapPin } from 'lucide-react'
+import { CalendarDays, DoorOpen, ShieldCheck, Users, Plus, ChevronLeft, ChevronRight, UserRound, MapPin } from 'lucide-react'
 import PageHeader from '../../components/common/PageHeader'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
@@ -129,7 +129,7 @@ export default function SchedulePage() {
 
   return (
     <div dir="rtl">
-      <PageHeader title="جدول الحصص الأسبوعي" description="إدارة وتوزيع الحصص الدراسية ومراجعة تعارض القاعات والمعلمين." actions={<><Button variant="outline" icon={<Printer size={17}/>} onClick={() => window.print()}>تصدير وطباعة (PDF)</Button><Button variant="outline" icon={<ShieldCheck size={17}/>} disabled={loading || !!error} onClick={() => setNotice(conflicts.length ? `تم العثور على ${conflicts.length} تعارض` : 'لا توجد تعارضات في الأسبوع المحدد.')}>فحص التعارضات</Button></>}/>
+      <PageHeader title="جدول الحصص الأسبوعي" description="إدارة وتوزيع الحصص الدراسية ومراجعة تعارض القاعات والمعلمين." actions={<Button variant="outline" icon={<ShieldCheck size={17}/>} disabled={loading || !!error} onClick={() => setNotice(conflicts.length ? `تم العثور على ${conflicts.length} تعارض` : 'لا توجد تعارضات في الأسبوع المحدد.')}>فحص التعارضات</Button>}/>
       <div className="relative mx-auto -mt-9 max-w-[1440px] space-y-5 px-4 pb-10 md:px-8">
         {loading ? <Card><LoadingSpinner label="جاري تحميل الجدول"/></Card> : error ? <Alert variant="error" title="تعذر تحميل الجدول">{error}<Button variant="outline" onClick={() => { setError(''); setLoading(true); setReload(n => n + 1) }}>إعادة المحاولة</Button></Alert> : <>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

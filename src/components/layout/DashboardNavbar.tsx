@@ -46,30 +46,20 @@ export default function DashboardNavbar({ userName }: { userName: string }) {
             className="hidden h-20 items-center gap-6 pt-1 lg:flex"
           >
             {DASHBOARD_NAVIGATION.map((item) =>
-              item.path === '/dashboard/reports' ? (
-                <span
-                  key={item.path}
-                  aria-disabled="true"
-                  className="whitespace-nowrap text-sm font-medium text-slate-400"
-                >
-                  {item.label}
-                </span>
-              ) : (
-                <NavLink
-                  key={item.path}
-                  to={item.path}
-                  end
-                  className={({ isActive }) =>
-                    `flex h-full items-center whitespace-nowrap border-b-2 pb-1 text-sm transition-colors ${
-                      isActive
-                        ? 'border-brand font-bold text-brand'
-                        : 'border-transparent font-medium text-slate-400 hover:text-white'
-                    }`
-                  }
-                >
-                  {item.label}
-                </NavLink>
-              )
+              <NavLink
+                key={item.path}
+                to={item.path}
+                end
+                className={({ isActive }) =>
+                  `flex h-full items-center whitespace-nowrap border-b-2 pb-1 text-sm transition-colors ${
+                    isActive
+                      ? 'border-brand font-bold text-brand'
+                      : 'border-transparent font-medium text-slate-400 hover:text-white'
+                  }`
+                }
+              >
+                {item.label}
+              </NavLink>
             )}
           </nav>
         </div>
@@ -166,31 +156,21 @@ export default function DashboardNavbar({ userName }: { userName: string }) {
           className="absolute inset-x-0 top-full border-t border-white/10 bg-navy px-4 py-4 shadow-lg lg:hidden"
         >
           {DASHBOARD_NAVIGATION.map((item) =>
-            item.path === '/dashboard/reports' ? (
-              <span
-                key={item.path}
-                aria-disabled="true"
-                className="block px-4 py-3 text-sm text-slate-400"
-              >
-                {item.label}
-              </span>
-            ) : (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                end
-                onClick={() => setMenuOpen(false)}
-                className={({ isActive }) =>
-                  `block rounded-lg px-4 py-3 text-sm ${
-                    isActive
-                      ? 'bg-navy-soft font-bold text-brand'
-                      : 'text-slate-400 hover:bg-navy-soft hover:text-white'
-                  }`
-                }
-              >
-                {item.label}
-              </NavLink>
-            )
+            <NavLink
+              key={item.path}
+              to={item.path}
+              end
+              onClick={() => setMenuOpen(false)}
+              className={({ isActive }) =>
+                `block rounded-lg px-4 py-3 text-sm ${
+                  isActive
+                    ? 'bg-navy-soft font-bold text-brand'
+                    : 'text-slate-400 hover:bg-navy-soft hover:text-white'
+                }`
+              }
+            >
+              {item.label}
+            </NavLink>
           )}
         </nav>
       )}

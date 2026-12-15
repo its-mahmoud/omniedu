@@ -5,7 +5,6 @@ import {
   Users,
   CalendarDays,
   CalendarX,
-  Download,
   UserPlus,
   LayoutGrid,
   List,
@@ -236,45 +235,6 @@ export default function TeachersPage() {
       editing ? "تم تعديل بيانات المعلم بنجاح." : "تم إضافة المعلم بنجاح.",
     );
   }
-  function exportCsv() {
-    const escape = (value: string | number) =>
-      '"' +
-      String(value)
-        .replace(/^[=+\-@\t\r\n]/, "'$&")
-        .replaceAll('"', '""') +
-      '"';
-    const rows = [
-      [
-        "الاسم",
-        "الرقم الوظيفي",
-        "التخصص",
-        "المرحلة",
-        "الحالة",
-        "النصاب",
-        "الحصص المسندة",
-      ],
-      ...filtered.map((t) => [
-        t.fullName,
-        t.employeeNumber,
-        t.specialization,
-        stageName(t),
-        statusName(t),
-        t.maxWeeklyLessons,
-        lessons(t).length,
-      ]),
-    ];
-    const url = URL.createObjectURL(
-      new Blob(
-        ["\uFEFF" + rows.map((r) => r.map(escape).join(",")).join("\r\n")],
-        { type: "text/csv;charset=utf-8" },
-      ),
-    );
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "teachers.csv";
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
   function statusBadge(t: Teacher) {
     return <Badge variant={t.status === "active" ? "success" : "warning"}>{statusName(t)}</Badge>;
   }
@@ -340,14 +300,6 @@ export default function TeachersPage() {
         }
         actions={
           <>
-            <Button
-              variant="outline"
-              icon={<Download size={16} />}
-              disabled={loading || !!error || !filtered.length}
-              onClick={exportCsv}
-            >
-              تصدير القوائم
-            </Button>
             <Button
               icon={<UserPlus size={18} />}
               disabled={loading || !!error}

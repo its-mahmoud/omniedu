@@ -8,7 +8,6 @@ import {
   ChevronLeft,
   CircleCheck,
   DoorOpen,
-  Download,
   LayoutGrid,
   List,
   ListFilter,
@@ -251,14 +250,6 @@ export default function ClassesPage() {
         }
         actions={
           <>
-            <Button
-              variant="secondary"
-              icon={<Download size={18} />}
-              disabled
-              className="border border-white/10"
-            >
-              تصدير القوائم
-            </Button>
 
             <Button
               icon={<Plus size={20} />}

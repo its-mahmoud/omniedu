@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { getAcademicPeriod } from '../../constants/academicCalendar'
-import { CalendarCheck, Clock, Download, Pencil, Plus, Printer, RefreshCw, Users, UserX } from 'lucide-react'
+import { CalendarCheck, Clock, Pencil, Plus, RefreshCw, Users, UserX } from 'lucide-react'
 import Avatar from '../../components/common/Avatar'
 import PageHeader from '../../components/common/PageHeader'
 import Pagination from '../../components/common/Pagination'
@@ -120,12 +120,6 @@ export default function AttendancePage() {
     finally { setSaving(false) }
   }
 
-  function exportCsv() {
-    const cell = (value: string) => `"${(/^[=+@\t\r-]/.test(value) ? "'" + value : value).replaceAll('"', '""')}"`
-    const lines = [['الاسم', 'الرقم الأكاديمي', 'الصف', 'التاريخ', 'الحالة', 'الحضور', 'الانصراف', 'الملاحظات'], ...visible.map(r => [r.student.fullName, r.student.academicNumber, classes.find(c => c.id === r.classroomId)?.name ?? '', date, statusLabel(r.record?.status), r.record?.checkInTime ?? '', r.record?.checkOutTime ?? '', r.record?.notes ?? ''])]
-    const url = URL.createObjectURL(new Blob(['\ufeff', lines.map(line => line.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8;' }))
-    const link = document.createElement('a'); link.href = url; link.download = `attendance-${date}.csv`; link.click(); URL.revokeObjectURL(url)
-  }
 
   const columns: TableColumn<Row>[] = [
     { key: 'student', header: 'الطالب والصف الدراسي', render: r => <div className="flex items-center gap-3"><Avatar name={r.student.fullName} src={r.student.avatar} /><div><p className="font-bold">{r.student.fullName}</p><p className="text-xs text-muted">{r.student.academicNumber} · {classes.find(c => c.id === r.classroomId)?.name ?? '—'}</p></div></div> },
@@ -142,7 +136,7 @@ export default function AttendancePage() {
   })
 
   return <div dir="rtl">
-    <PageHeader title="إدارة الحضور والغياب الذكي" description="رصد ومتابعة حضور الطلاب وانصرافهم وإدارة الأعذار." actions={<><Button variant="outline" icon={<Download size={18} />} onClick={exportCsv} disabled={!visible.length || loading || Boolean(error)}>تصدير تقرير الحضور</Button><Button icon={<Plus size={18} />} disabled={loading || Boolean(error) || duplicateRecords || !rows.some(r => !r.record)} onClick={() => { const row = rows.find(r => !r.record); if (row) openRow(row) }}>رصد حضور طالب</Button></>} />
+    <PageHeader title="إدارة الحضور والغياب الذكي" description="رصد ومتابعة حضور الطلاب وانصرافهم وإدارة الأعذار." actions={<Button icon={<Plus size={18} />} disabled={loading || Boolean(error) || duplicateRecords || !rows.some(r => !r.record)} onClick={() => { const row = rows.find(r => !r.record); if (row) openRow(row) }}>رصد حضور طالب</Button>} />
     <div className="mx-auto -mt-8 max-w-[1440px] space-y-6 px-4 pb-10 md:px-8">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard title="إجمالي الطلاب الحاضرين" value={loading || error ? '—' : attended} icon={<Users />} description={`من ${rows.length} سجل متوقع`} />
@@ -168,7 +162,7 @@ export default function AttendancePage() {
         </div>}
         <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4"><span className="text-xs text-muted">الحالة:</span>{[{ value: '', label: 'الكل' }, ...statuses, { value: 'unrecorded', label: 'لم يرصد' }].map(s => <Button key={s.value} size="sm" variant={status === s.value ? 'secondary' : 'outline'} onClick={() => { setStatus(s.value); setPage(1) }}>{s.label} ({s.value ? count(s.value) : rows.length})</Button>)}<Button size="sm" variant="ghost" className="ms-auto" icon={<RefreshCw size={15} />} onClick={retry} disabled={loading}>تحديث البيانات</Button></div>
       </Card>
-      <Card title="سجل رصد حضور الطلاب الفعلي" description={mode === 'lesson' ? (filterMessage || 'رصد الحصة المحددة من الجدول الدراسي') : 'سجلات الحضور اليومي — الطالب غير المرصود لا يعتبر غائباً'} action={<Button variant="outline" size="sm" icon={<Printer size={16} />} onClick={() => window.print()}>طباعة القائمة</Button>} contentClassName="p-0!">
+      <Card title="سجل رصد حضور الطلاب الفعلي" description={mode === 'lesson' ? (filterMessage || 'رصد الحصة المحددة من الجدول الدراسي') : 'سجلات الحضور اليومي — الطالب غير المرصود لا يعتبر غائباً'} contentClassName="p-0!">
         <Table columns={columns} data={visible.slice((currentPage - 1) * pageSize, currentPage * pageSize)} rowKey={r => r.record?.id ?? r.student.id} loading={loading} emptyTitle={mode === 'lesson' && !ready ? filterMessage : 'لا توجد نتائج'} rowClassName={r => r.record?.status === 'absent' ? 'bg-red-50/40' : ''} footer={<Pagination page={currentPage} pageSize={pageSize} totalItems={visible.length} onPageChange={setPage} onPageSizeChange={v => { setPageSize(v); setPage(1) }} />} />
       </Card>
       <div className="grid gap-4 lg:grid-cols-3">
