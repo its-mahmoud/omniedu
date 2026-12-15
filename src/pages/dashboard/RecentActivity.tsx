@@ -1,20 +1,33 @@
 import { useState } from 'react'
+import { CalendarCheck } from 'lucide-react'
+import Badge from '../../components/ui/Badge'
 import Card from '../../components/ui/Card'
 import EmptyState from '../../components/ui/EmptyState'
-import { activities, activityTabs } from './dashboardData'
+import type { Attendance } from '../../types/attendance.types'
+import type { Classroom } from '../../types/classroom.types'
+import type { Student } from '../../types/student.types'
+import { attendanceTabs, statusLabels } from './dashboardData'
 
-export default function RecentActivity() {
+interface RecentActivityProps {
+  attendance: Attendance[]
+  students: Student[]
+  classrooms: Classroom[]
+}
+
+export default function RecentActivity({ attendance, students, classrooms }: RecentActivityProps) {
   const [tab, setTab] = useState('all')
 
-  const filteredActivities = activities.filter(
-    (activity) => tab === 'all' || activity.type === tab
-  )
+  // Newest records first, then keep the latest 6.
+  const latestRecords = attendance
+    .filter((record) => tab === 'all' || record.status === tab)
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, 6)
 
   return (
-    <Card title="آخر النشاطات" description="أحدث العمليات على النظام">
+    <Card title="آخر سجلات الحضور" description="أحدث حالات الحضور المسجلة في النظام">
       {/* Tabs */}
       <div className="mb-4 flex flex-wrap gap-2">
-        {activityTabs.map((item) => (
+        {attendanceTabs.map((item) => (
           <button
             key={item.value}
             type="button"
@@ -30,29 +43,34 @@ export default function RecentActivity() {
         ))}
       </div>
 
-      {filteredActivities.length === 0 && (
-        <EmptyState title="لا توجد نشاطات" className="py-6!" />
+      {latestRecords.length === 0 && (
+        <EmptyState title="لا توجد سجلات" className="py-6!" />
       )}
 
       <ul className="divide-y divide-line">
-        {filteredActivities.map((activity) => {
-          const Icon = activity.icon
+        {latestRecords.map((record) => {
+          const student = students.find((item) => item.id === record.studentId)
+          const classroom = classrooms.find((item) => item.id === record.classroomId)
 
           return (
-            <li key={activity.id} className="flex items-start gap-3 py-3">
+            <li key={record.id} className="flex items-start gap-3 py-3">
               <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-chip text-ink">
-                <Icon size={18} />
+                <CalendarCheck size={18} />
               </div>
 
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium text-ink">
-                  {activity.title}
+                  {student?.fullName ?? 'طالب غير معروف'}
                 </p>
 
                 <span className="text-xs text-muted">
-                  {activity.time}
+                  {classroom?.name ?? '—'} · {record.date}
                 </span>
               </div>
+
+              <Badge variant={record.status === 'absent' ? 'danger' : record.status === 'late' ? 'warning' : 'success'}>
+                {statusLabels[record.status]}
+              </Badge>
             </li>
           )
         })}

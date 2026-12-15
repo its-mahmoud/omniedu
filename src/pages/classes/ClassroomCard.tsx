@@ -1,21 +1,26 @@
-import { Clock } from 'lucide-react'
-import { getOccupancy, getTeacher, stageLabels } from './classesData'
-import type { ClassroomItem } from './classesData'
+import { BookOpen, Clock } from 'lucide-react'
+import type { Classroom } from '../../types/classroom.types'
+import type { Teacher } from '../../types/teacher.types'
+import { getOccupancy, stageLabels } from './classesData'
 
 interface ClassroomCardProps {
-  classroom: ClassroomItem
+  classroom: Classroom
+  teacher?: Teacher
+  students: number
+  weeklyLessons: number
   onDetails: () => void
   onSchedule: () => void
 }
 
 export default function ClassroomCard({
   classroom,
+  teacher,
+  students,
+  weeklyLessons,
   onDetails,
   onSchedule,
 }: ClassroomCardProps) {
-  const Icon = classroom.icon
-  const teacher = getTeacher(classroom.homeroomTeacherId)
-  const occupancy = getOccupancy(classroom)
+  const occupancy = getOccupancy(students, classroom.capacity)
 
   return (
     <div className="group flex flex-col justify-between rounded-xl border border-line bg-card p-5 shadow-card transition-all hover:border-brand/50">
@@ -23,7 +28,7 @@ export default function ClassroomCard({
         {/* Header */}
         <div className="mb-4 flex items-center gap-3">
           <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-chip text-ink transition-colors group-hover:bg-brand/15">
-            <Icon size={24} />
+            <BookOpen size={24} />
           </div>
 
           <div className="min-w-0">
@@ -47,7 +52,7 @@ export default function ClassroomCard({
             </span>
 
             <span className="mt-0.5 block text-sm font-semibold text-ink">
-              {teacher?.fullName}
+              {teacher?.fullName ?? 'غير محدد'}
             </span>
           </div>
 
@@ -64,14 +69,14 @@ export default function ClassroomCard({
             </span>
 
             <span className="font-bold text-ink">
-              {classroom.students} / {classroom.capacity} طالب ({occupancy}%)
+              {students} / {classroom.capacity} طالب ({occupancy}%)
             </span>
           </div>
 
           <div className="h-2 w-full overflow-hidden rounded-full bg-line">
             <div
               className="h-full rounded-full bg-brand"
-              style={{ width: `${occupancy}%` }}
+              style={{ width: `${Math.min(occupancy, 100)}%` }}
             />
           </div>
         </div>
@@ -81,7 +86,7 @@ export default function ClassroomCard({
       <div className="flex items-center justify-between gap-2 border-t border-line pt-3">
         <div className="flex items-center gap-1.5 text-xs text-muted">
           <Clock size={16} />
-          <span>{classroom.weeklyLessons} حصة أسبوعية</span>
+          <span>{weeklyLessons} حصة أسبوعية</span>
         </div>
 
         <div className="flex items-center gap-2">
