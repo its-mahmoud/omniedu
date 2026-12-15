@@ -56,7 +56,12 @@ const weekdays = {
   wednesday: "الأربعاء",
   thursday: "الخميس",
 };
-const all = { value: "", label: "الكل" };
+const initialFilters = { search: "", specialization: "", stage: "", loadFilter: "", status: "" };
+const loadOptions = [
+  { value: "full", label: "نصاب مكتمل (100% فأكثر)" },
+  { value: "near", label: "شبه مكتمل (80% - 99%)" },
+  { value: "partial", label: "نصاب جزئي (أقل من 80%)" },
+];
 
 export default function TeachersPage() {
   const [teachers, setTeachers] = useState<Teacher[]>([]);
@@ -66,11 +71,8 @@ export default function TeachersPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [search, setSearch] = useState("");
-  const [specialization, setSpecialization] = useState("");
-  const [stage, setStage] = useState("");
-  const [loadFilter, setLoadFilter] = useState("");
-  const [status, setStatus] = useState("");
+  const [filters, setFilters] = useState(initialFilters);
+  const { search, specialization, stage, loadFilter, status } = filters;
   const [view, setView] = useState<"grid" | "list">("grid");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(6);
@@ -174,12 +176,30 @@ export default function TeachersPage() {
   const utilization = capacity
     ? Math.round((totalLessons / capacity) * 100)
     : 0;
+  const stats = [
+    { title: "إجمالي الكادر التعليمي", value: teachers.length,
+      description: "معلماً ومعلمة", icon: <GraduationCap size={24} /> },
+    { title: "معدل اكتمال النصاب التدريسي", value: `${utilization}%`,
+      description: `${totalLessons} / ${capacity} حصة أسبوعية`, icon: <Clock size={24} />, className: "bg-brand!" },
+    { title: "على رأس العمل", value: activeCount,
+      description: "معلماً متواجداً", icon: <Users size={23} className="text-brand-dark" /> },
+    { title: "في إجازة / تدريب أكاديمي", value: teachers.length - activeCount,
+      description: `${teachers.filter((t) => t.status === "on_leave").length} إجازة · ${teachers.filter((t) => t.status === "on_assignment").length} انتداب`,
+      icon: <CalendarX size={23} /> },
+  ];
+  const filterOptions = [
+    { key: "specialization", label: "التخصص", placeholder: "التخصص / المادة: الكل",
+      options: [...new Set(teachers.map((t) => t.specialization))].map((value) => ({ value, label: value })) },
+    { key: "stage", label: "المرحلة", placeholder: "المرحلة: الكل", options: stages },
+    { key: "loadFilter", label: "حالة النصاب", placeholder: "حالة النصاب: الكل", options: loadOptions },
+    { key: "status", label: "حالة المعلم", placeholder: "حالة المعلم: الكل", options: statuses },
+  ] as const;
+  function changeFilter(key: keyof typeof initialFilters, value: string) {
+    setFilters((old) => ({ ...old, [key]: value }));
+    setPage(1);
+  }
   function reset() {
-    setSearch("");
-    setSpecialization("");
-    setStage("");
-    setStatus("");
-    setLoadFilter("");
+    setFilters(initialFilters);
     setPage(1);
   }
   function retry() {
@@ -254,6 +274,9 @@ export default function TeachersPage() {
     a.download = "teachers.csv";
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  function statusBadge(t: Teacher) {
+    return <Badge variant={t.status === "active" ? "success" : "warning"}>{statusName(t)}</Badge>;
   }
   function workload(t: Teacher) {
     return (
@@ -337,31 +360,9 @@ export default function TeachersPage() {
       />
       <div className="relative mx-auto -mt-8 max-w-[1440px] space-y-6 px-4 pb-12 md:px-8">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard
-            title="إجمالي الكادر التعليمي"
-            value={loading || error ? "—" : teachers.length}
-            description="معلماً ومعلمة"
-            icon={<GraduationCap size={24} />}
-          />
-          <StatCard
-            title="معدل اكتمال النصاب التدريسي"
-            value={loading || error ? "—" : `${utilization}%`}
-            description={`${totalLessons} / ${capacity} حصة أسبوعية`}
-            icon={<Clock size={24} />}
-            className="bg-brand!"
-          />
-          <StatCard
-            title="على رأس العمل"
-            value={loading || error ? "—" : activeCount}
-            description="معلماً متواجداً"
-            icon={<Users size={23} className="text-brand-dark" />}
-          />
-          <StatCard
-            title="في إجازة / تدريب أكاديمي"
-            value={loading || error ? "—" : teachers.length - activeCount}
-            description={`${teachers.filter((t) => t.status === "on_leave").length} إجازة · ${teachers.filter((t) => t.status === "on_assignment").length} انتداب`}
-            icon={<CalendarX size={23} />}
-          />
+          {stats.map((stat) => (
+            <StatCard key={stat.title} {...stat} value={loading || error ? "—" : stat.value} />
+          ))}
         </div>
         {notice && (
           <Alert variant="info" onClose={() => setNotice("")}>
@@ -372,58 +373,18 @@ export default function TeachersPage() {
           <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
             <SearchBar
               value={search}
-              onChange={(v) => {
-                setSearch(v);
-                setPage(1);
-              }}
+              onChange={(value) => changeFilter("search", value)}
               placeholder="بحث باسم المعلم، الرقم الوظيفي، أو المادة..."
             />
-            <Select
-              aria-label="التخصص"
-              value={specialization}
-              options={[
-                { value: "", label: "التخصص / المادة: الكل" },
-                ...Array.from(
-                  new Set(teachers.map((t) => t.specialization)),
-                ).map((v) => ({ value: v, label: v })),
-              ]}
-              onChange={(e) => {
-                setSpecialization(e.target.value);
-                setPage(1);
-              }}
-            />
-            <Select
-              aria-label="المرحلة"
-              value={stage}
-              options={[{ ...all, label: "المرحلة: الكل" }, ...stages]}
-              onChange={(e) => {
-                setStage(e.target.value);
-                setPage(1);
-              }}
-            />
-            <Select
-              aria-label="حالة النصاب"
-              value={loadFilter}
-              options={[
-                { ...all, label: "حالة النصاب: الكل" },
-                { value: "full", label: "نصاب مكتمل (100% فأكثر)" },
-                { value: "near", label: "شبه مكتمل (80% - 99%)" },
-                { value: "partial", label: "نصاب جزئي (أقل من 80%)" },
-              ]}
-              onChange={(e) => {
-                setLoadFilter(e.target.value);
-                setPage(1);
-              }}
-            />
-            <Select
-              aria-label="حالة المعلم"
-              value={status}
-              options={[{ ...all, label: "حالة المعلم: الكل" }, ...statuses]}
-              onChange={(e) => {
-                setStatus(e.target.value);
-                setPage(1);
-              }}
-            />
+            {filterOptions.map(({ key, label, placeholder, options }) => (
+              <Select
+                key={key}
+                aria-label={label}
+                value={filters[key]}
+                options={[{ value: "", label: placeholder }, ...options]}
+                onChange={(e) => changeFilter(key, e.target.value)}
+              />
+            ))}
           </div>
           <div className="flex flex-wrap items-center gap-3 text-xs text-muted">
             <span>
@@ -439,22 +400,16 @@ export default function TeachersPage() {
               إعادة ضبط
             </Button>
             <div className="flex rounded-lg border border-line bg-chip p-1">
-              <IconButton
-                label="عرض البطاقات"
-                aria-pressed={view === "grid"}
-                className={view === "grid" ? "bg-card text-brand-dark" : ""}
-                onClick={() => setView("grid")}
-              >
-                <LayoutGrid size={17} />
-              </IconButton>
-              <IconButton
-                label="عرض القائمة"
-                aria-pressed={view === "list"}
-                className={view === "list" ? "bg-card text-brand-dark" : ""}
-                onClick={() => setView("list")}
-              >
-                <List size={19} />
-              </IconButton>
+              {([
+                { mode: "grid", label: "عرض البطاقات", icon: <LayoutGrid size={17} /> },
+                { mode: "list", label: "عرض القائمة", icon: <List size={19} /> },
+              ] as const).map(({ mode, label, icon }) => (
+                <IconButton key={mode} label={label} aria-pressed={view === mode}
+                  className={view === mode ? "bg-card text-brand-dark" : ""}
+                  onClick={() => setView(mode)}>
+                  {icon}
+                </IconButton>
+              ))}
             </div>
           </div>
         </Card>
@@ -505,11 +460,7 @@ export default function TeachersPage() {
                 <div className="flex flex-wrap gap-2">
                   <Badge>{stageName(t)}</Badge>
                   <Badge>الرقم الوظيفي: {t.employeeNumber}</Badge>
-                  <Badge
-                    variant={t.status === "active" ? "success" : "warning"}
-                  >
-                    {statusName(t)}
-                  </Badge>
+                  {statusBadge(t)}
                 </div>
                 {workload(t)}
                 <div className="flex-1">
@@ -551,23 +502,9 @@ export default function TeachersPage() {
                   </div>
                 ),
               },
-              {
-                key: "specialization",
-                header: "التخصص",
-                render: (t) => t.specialization,
-              },
+              { key: "specialization", header: "التخصص", render: (t) => t.specialization },
               { key: "stage", header: "المرحلة", render: stageName },
-              {
-                key: "status",
-                header: "الحالة",
-                render: (t) => (
-                  <Badge
-                    variant={t.status === "active" ? "success" : "warning"}
-                  >
-                    {statusName(t)}
-                  </Badge>
-                ),
-              },
+              { key: "status", header: "الحالة", render: statusBadge },
               {
                 key: "load",
                 header: "النصاب",
