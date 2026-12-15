@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { getAcademicPeriod, getAcademicWeek, todayDate } from '../../constants/academicCalendar'
 import { CalendarDays, DoorOpen, ShieldCheck, Users, Plus, Printer, ChevronLeft, ChevronRight, UserRound, MapPin } from 'lucide-react'
 import PageHeader from '../../components/common/PageHeader'
 import Button from '../../components/ui/Button'
@@ -26,8 +27,8 @@ const days: { value: WeekDay; label: string }[] = [
 ]
 const periods = [1, 2, 3, 4, 5, 6, 7]
 const periodTimes = [
-  ['08:00', '08:50'], ['09:00', '09:50'], ['10:00', '10:50'],
-  ['11:00', '11:50'], ['12:00', '12:50'], ['13:00', '13:50'], ['14:00', '14:50'],
+  ['07:15', '08:00'], ['08:00', '08:45'], ['08:45', '09:30'],
+  ['10:00', '10:45'], ['10:45', '11:30'], ['12:00', '12:45'], ['12:45', '13:30'],
 ]
 const stages = [{ value: '', label: 'جميع المراحل' }, { value: 'primary', label: 'الأساسية' }, { value: 'middle', label: 'المتوسطة' }, { value: 'secondary', label: 'الثانوية' }]
 const colors = ['bg-blue-50 border-blue-200 text-blue-900', 'bg-emerald-50 border-emerald-200 text-emerald-900', 'bg-amber-50 border-amber-200 text-amber-900', 'bg-purple-50 border-purple-200 text-purple-900']
@@ -67,12 +68,14 @@ export default function SchedulePage() {
     Promise.all([getSchedule(), getTeachers(), getClassrooms(), getSubjects()]).then(([rows, staff, rooms, courses]) => {
       if (!active) return
       setLessons(rows); setTeachers(staff); setClasses(rooms); setSubjects(courses)
-      const first = rows[0]
+      const current = getAcademicPeriod(todayDate())
+      const first = current ?? rows[0]
       setFilters(f => ({ ...f, week: first?.weekNumber ?? 1, year: first?.academicYear ?? rooms[0]?.academicYear ?? '', semester: first?.semester ?? 'first', classroom: rooms[0]?.id ?? '' }))
     }).catch(e => { if (active) setError(messageOf(e)) }).finally(() => { if (active) setLoading(false) })
     return () => { active = false }
   }, [reload])
 
+  const weekDates = getAcademicWeek(filters.year, filters.semester, filters.week)
   const weekLessons = lessons.filter(l => l.weekNumber === filters.week && l.academicYear === filters.year && l.semester === filters.semester)
   const visible = weekLessons.filter(l => (!filters.stage || classes.find(c => c.id === l.classroomId)?.stage === filters.stage) &&
     (view === 'classroom' ? !filters.classroom || l.classroomId === filters.classroom : view === 'teacher' ? !filters.teacher || l.teacherId === filters.teacher || l.substituteTeacherId === filters.teacher : !filters.room || l.room === filters.room))
@@ -131,7 +134,7 @@ export default function SchedulePage() {
         {loading ? <Card><LoadingSpinner label="جاري تحميل الجدول"/></Card> : error ? <Alert variant="error" title="تعذر تحميل الجدول">{error}<Button variant="outline" onClick={() => { setError(''); setLoading(true); setReload(n => n + 1) }}>إعادة المحاولة</Button></Alert> : <>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard title="إجمالي الحصص المجدولة" value={weekLessons.length} icon={<CalendarDays/>} description="في الأسبوع المحدد"/>
-            <StatCard title="معدل استغلال القاعات" value={`${utilization}%`} icon={<DoorOpen/>} className="!bg-brand !border-0 !ring-0" description="من الفترات السبع"/>
+            <StatCard title="معدل استغلال القاعات" value={`${utilization}%`} icon={<DoorOpen/>} className="bg-brand!" description="من الفترات السبع"/>
             <StatCard title="تعارضات الجداول النشطة" value={conflicts.length} icon={<ShieldCheck/>} description="صف / معلم / قاعة"/>
             <StatCard title="حصص الاحتياط والبدائل" value={substitutes} icon={<Users/>} description="حصص لها معلم بديل"/>
           </div>
@@ -148,6 +151,7 @@ export default function SchedulePage() {
               <div className="flex items-center justify-between rounded-lg border border-line p-1"><Button variant="ghost" size="sm" aria-label="الأسبوع السابق" disabled={filters.week <= 1} onClick={() => setFilter('week', filters.week - 1)} icon={<ChevronRight size={16}/>}/><span className="text-sm font-bold">الأسبوع {filters.week}</span><Button variant="ghost" size="sm" aria-label="الأسبوع التالي" disabled={filters.week >= 53} onClick={() => setFilter('week', filters.week + 1)} icon={<ChevronLeft size={16}/>}/></div>
               <Button variant="secondary" icon={<Plus size={18}/>} disabled={!filters.year || !teachers.length || !classes.length || !subjects.length} onClick={() => openEditor()}>إضافة حصة</Button>
             </div>
+            <p className="text-sm text-muted" dir="rtl">{weekDates ? `الفترة: ${weekDates.start} إلى ${weekDates.end}` : 'هذا الأسبوع خارج التقويم الأكاديمي المحدد؛ راجع إعدادات التقويم.'}</p>
             <div className="flex flex-wrap gap-2 border-t border-line pt-3 text-xs text-muted"><span>دليل المواد:</span>{subjects.map((s, i) => <span key={s.id} className={`rounded border px-2 py-1 ${colors[i % colors.length]}`}>{s.name}</span>)}</div>
           </Card>
           <Card contentClassName="p-0! overflow-x-auto">
