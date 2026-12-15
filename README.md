@@ -1,392 +1,190 @@
 # OmniEdu
 
-OmniEdu is an educational institution management system developed as part of the Team Project 1 university course.
+OmniEdu is an Arabic, right-to-left educational institution management system developed for the **Team Project 1** university course. It brings academic and administrative activities together in one web application, with a shared interface and a Supabase backend.
+
+## Features
+
+| Module | Main functionality |
+| --- | --- |
+| Public website | Home, About and Contact pages |
+| Authentication | Email/password sign-in, session handling, protected routes and sign-out |
+| Applications | Searchable launcher with category filters and links to available modules |
+| Dashboard | Student, teacher and classroom statistics, daily attendance rate, weekly absence and recent attendance records |
+| Classrooms | Create and edit classrooms, assign homeroom teachers, filter records and monitor capacity |
+| Teachers | Manage teacher records, search and filter teaching staff |
+| Students | Manage student records and enrollment information, search and filter students |
+| Subjects | Create and edit subjects, assign coordinators and associate classrooms |
+| Schedule | Manage weekly lessons, filter schedules and check scheduling conflicts |
+| Grades | Record and edit assessment results, filter records and calculate academic statistics |
+| Attendance | Record daily and lesson-based attendance, filter by date and classroom, and calculate attendance statistics |
 
 ## Technology Stack
 
-- React
-- TypeScript
-- Vite
-- Tailwind CSS v4
-- Lucide React
-- Cairo Variable Font
+- React 19 and TypeScript 6
+- Vite 8
+- Tailwind CSS 4
+- React Router DOM 7
+- Supabase (PostgreSQL and Authentication)
+- Lucide React icons and Cairo Variable font
+- ESLint
 
 ## Getting Started
 
-### Install dependencies
+### Prerequisites
 
-`npm install`
+- Node.js 22.12 or later (a supported LTS release is recommended).
+- npm and Git.
+- Access to the configured OmniEdu Supabase project and an authorized test account.
 
-### Start the development server
+### Installation
 
-`npm run dev`
+```bash
+git clone https://github.com/its-mahmoud/omniedu.git
+cd omniedu
+npm ci
+```
 
-### Build for production
+Create `.env.local` in the project root using `.env.example` as a template:
 
-`npm run build`
+```env
+VITE_SUPABASE_URL=YOUR_SUPABASE_PROJECT_URL
+VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
+```
 
-### Run ESLint
+Use the project's public client key, never a secret or service-role key. Keep local environment files and account credentials out of Git.
 
-`npm run lint`
+Start the development server:
 
-## Design System
+```bash
+npm run dev
+```
 
-The project uses centralized design tokens defined in `src/index.css`.
+Open the local URL printed by Vite. Sign in with an account created in Supabase Auth.
 
-| Token       | Value     |    tailwind Class  |
-| ----------  | -------   |  ----------------- | 
-| Brand       | #31D582 |    bg-brand        |
-| Brand Dark  | #12784B |    
-| Navy        | #0F1828 |    bg-navy         |
-| Surface     | #F3F5F7 |    bg-surface      |
-| Card        | #FFFFFF |    bg-card         |
-| Ink         | #131C2E |    text-ink        |
-| Muted       | #687487 |    text-muted      |
-| Line        | #E7EBF0 |    border-line     |
-| Cards Shadow|           |    shadow-card     |
-| Cairo Font  |           |    font-sans       |
-| Padding     |   16px    |    p-space-md      |
+### Available Commands
 
+| Command | Purpose |
+| --- | --- |
+| `npm ci` | Install dependencies from the lockfile |
+| `npm run dev` | Start the development server |
+| `npm run build` | Type-check and build for production |
+| `npm run lint` | Run ESLint |
+| `npm run preview` | Preview the production build locally |
 
-The primary font is Cairo Variable. The application supports Arabic and RTL layouts.
-
-All team members should use the shared design tokens instead of hardcoded colors.
+The production output is in `dist/`. A static hosting service must redirect client-side application routes to `index.html` for direct navigation and page refreshes to work.
 
 ## Project Structure
 
 ```text
 src/
-├── assets/
-│   ├── icons/
-│   └── images/
+├── assets/       # Shared assets
 ├── components/
-│   ├── common/
-│   ├── layout/
-│   └── ui/
-├── constants/
-├── hooks/
-├── layouts/
-├── pages/
-│   ├── about/
-│   ├── apps/
-│   ├── attendance/
-│   ├── auth/
-│   ├── classes/
-│   ├── dashboard/
-│   ├── grades/
-│   ├── home/
-│   ├── schedule/
-│   ├── students/
-│   ├── subjects/
-│   └── teachers/
-├── routes/
-├── services/
-├── types/
-├── utils/
+│   ├── common/   # PageHeader, SearchBar, Pagination, Avatar
+│   ├── layout/   # Logo and navigation bars
+│   └── ui/       # Reusable forms, buttons, cards, tables and dialogs
+├── constants/    # Routes, navigation and academic calendar
+├── hooks/        # Reserved for shared hooks
+├── layouts/      # Public, authentication and dashboard layouts
+├── pages/        # Feature pages and page-specific components
+├── routes/       # AppRouter and lazy-loaded routes
+├── services/     # Supabase client, authentication and data operations
+├── types/        # Shared TypeScript data models
+├── utils/        # Reserved for shared utilities
 ├── App.tsx
-├── index.css
+├── index.css     # Global styling and design tokens
 └── main.tsx
 ```
 
-### Directory Responsibilities
+Pages use shared components and typed service functions to access Supabase. Navigation paths are defined in `src/constants/routes.ts`. Page modules are loaded on demand using `React.lazy` and `Suspense`.
 
-| Directory            | Responsibility                            |
-| -------------------- | ----------------------------------------- |
-| `assets/`            | Static images, icons, and branding assets |
-| `components/ui/`     | Reusable UI components                    |
-| `components/common/` | Shared application components             |
-| `components/layout/` | Navbar, Sidebar, and Footer               |
-| `constants/`         | Shared application constants              |
-| `hooks/`             | Custom React hooks                        |
-| `layouts/`           | Application layout wrappers               |
-| `pages/`             | Feature-specific pages and components     |
-| `routes/`            | Application routing configuration         |
-| `services/`          | Mock API communication                    |
-| `types/`             | TypeScript interfaces and types           |
-| `utils/`             | Reusable utility functions                |
+## Application Routes
 
-### Naming Conventions
+| Route | Page | Access |
+| --- | --- | --- |
+| `/` | Home | Public |
+| `/about` | About | Public |
+| `/contact` | Contact | Public |
+| `/login` | Login | Public |
+| `/apps` | Applications | Authenticated |
+| `/dashboard` | Overview | Authenticated |
+| `/dashboard/classes` | Classrooms | Authenticated |
+| `/dashboard/subjects` | Subjects | Authenticated |
+| `/dashboard/teachers` | Teachers | Authenticated |
+| `/dashboard/students` | Students | Authenticated |
+| `/dashboard/schedule` | Weekly schedule | Authenticated |
+| `/dashboard/grades` | Grades | Authenticated |
+| `/dashboard/attendance` | Attendance | Authenticated |
+| `*` | Not found | Public |
 
-| Category    | Convention                | Example               |
-| ----------- | ------------------------- | --------------------- |
-| Directories | lowercase                 | `students/`           |
-| Components  | PascalCase                | `StudentCard.tsx`     |
-| Pages       | PascalCase + Page         | `StudentsPage.tsx`    |
-| Layouts     | PascalCase + Layout       | `DashboardLayout.tsx` |
-| Hooks       | camelCase with use prefix | `useStudents.ts`      |
-| Services    | camelCase + Service       | `studentService.ts`   |
-| Types       | lowercase + .types.ts     | `student.types.ts`    |
-| Utilities   | camelCase                 | `formatDate.ts`       |
-| Constants   | UPPER_SNAKE_CASE          | `API_BASE_URL`        |
+`DashboardLayout` listens for authentication state changes and redirects users without a session to the login page. The dashboard navigation starts with Applications, which provides access to the management modules.
 
-### Development Guidelines
+## Database and Authentication
 
-- Keep page-specific components inside their corresponding page directory.
-- Place reusable components in the shared components directory.
-- Use centralized design tokens instead of hardcoded colors.
-- Define appropriate TypeScript types for component props and API responses.
-- Avoid unnecessary code duplication.
-- Follow the established naming conventions.
-- Remove `.gitkeep` files when their directories contain actual source files.
+The service layer in `src/services/` connects to the following Supabase tables:
 
+| Table | Purpose |
+| --- | --- |
+| `students` | Student and enrollment information |
+| `teachers` | Teaching staff information |
+| `classrooms` | Classes, capacity and homeroom assignments |
+| `subjects` | Subjects, curriculum and classroom associations |
+| `schedule` | Weekly lesson assignments |
+| `grades` | Assessments and student results |
+| `attendance` | Daily and lesson-based attendance records |
 
-## Application Routing
+Data models are defined in `src/types/`. Services provide read, create and update operations, with delete operations where implemented. The authentication service exposes `signIn`, `signOut`, `getCurrentUser` and `getSession`.
 
-OmniEdu uses React Router for client-side navigation and shared application layouts.
+This source archive does not include SQL migrations or seed scripts. To use a new Supabase project, obtain the existing database schema, constraints, policies and any required demonstration data from the team before configuring the client.
 
-### Routes
+Database access must be enforced by Supabase Row Level Security (RLS), not by frontend route protection alone. The original project documentation describes public reads for demonstration data and authenticated writes; the live policies and registration settings should be checked before deployment. Use fictional demonstration records rather than real student information, and restrict access appropriately before any real-world use.
 
-| Route | Page |
-|---|---|
-| `/` | Home |
-| `/about` | About |
-| `/login` | Login |
-| `/apps` | Applications and Services |
-| `/dashboard` | Overview |
-| `/dashboard/classes` | Class Management |
-| `/dashboard/subjects` | Subjects and Curricula |
-| `/dashboard/teachers` | Teacher Management |
-| `/dashboard/students` | Student Management |
-| `/dashboard/schedule` | Weekly Schedule |
-| `/dashboard/grades` | Grades Management |
-| `/dashboard/attendance` | Attendance Management |
-| `*` | Not Found |
+### Academic Calendar
 
-### Application Layouts
+`src/constants/academicCalendar.ts` defines the demonstration academic year 2026/2027. Weeks begin on Sunday. The calendar is used to determine academic periods and match lesson-based attendance to the appropriate schedule.
 
-- `PublicLayout`: Shared layout for public pages.
-- `AuthLayout`: Layout for authentication pages.
-- `DashboardLayout`: Shared internal application layout with a top navigation bar.
+| Semester | Start | End |
+| --- | --- | --- |
+| First | 2026-09-13 | 2027-01-28 |
+| Second | 2027-02-07 | 2027-06-17 |
 
-### Navigation Architecture
+These dates are illustrative and should be replaced with the institution's approved calendar before real-world use.
 
-The application uses a centralized application launcher to access educational management modules.
+## Design System
 
-Internal pages share a top navigation bar instead of a sidebar.
+The application uses Arabic RTL layouts, the Cairo font, shared UI components and design tokens in `src/index.css`. Reuse existing components and tokens, use Lucide React for interface icons, and keep feature-specific logic in the corresponding page directory.
 
-All route paths are defined centrally in `src/constants/routes.ts`.
+## Team and Contributions
 
-### Routing Guidelines
+| Team member | Main contributions |
+| --- | --- |
+| Mahmoud Damouni | Team leadership, project foundation, Supabase integration, teachers, students, schedule, grades, attendance and final integration |
+| Aseel Rafe Disi | Login, dashboard, classroom management and Supabase integration for assigned pages |
+| Maram Nahla | Home, About, Contact, subjects and applications dashboard |
 
-- Use `Link` and `NavLink` for internal navigation.
-- Use centralized `ROUTES` constants instead of hardcoded paths.
-- Use `Outlet` to render pages within shared layouts.
-- Keep page-specific logic inside the corresponding page directory.
-
-Authentication and protected routes will be implemented in a later development phase.
-
-
-
-## Shared Components
-
-OmniEdu provides reusable components to maintain a consistent design across all application pages.
-
-### UI Components
-
-| Component | Purpose |
-|---|---|
-| Button | General action buttons |
-| IconButton | Icon-based action buttons |
-| Card | Content containers |
-| Badge | Status and category labels |
-| Input | Text and number inputs |
-| Select | Dropdown selection |
-| Textarea | Multiline text input |
-| Checkbox | Boolean selection |
-| Modal | Dialogs and forms |
-| LoadingSpinner | Loading indicators |
-| EmptyState | Empty data messages |
-| Alert | Feedback and notification messages |
-| StatCard | Statistics and progress indicators |
-| Table | Reusable data tables |
-
-### Common Components
-
-| Component | Purpose |
-|---|---|
-| PageHeader | Page titles, descriptions, breadcrumbs, and actions |
-| SearchBar | Search input with clear functionality |
-| Pagination | Page navigation and page size selection |
-| Avatar | Profile images and initials |
-
-### Usage Guidelines
-
-- Use existing shared components before creating new ones.
-- Use TypeScript props to pass data between components.
-- Follow the project's design tokens and reference designs.
-- Keep component implementations simple and readable.
-- Discuss changes to shared components with the team before modifying them.
-- Avoid duplicating components across different pages.
-
-UI components are located in `src/components/ui/`.
-
-Common components are located in `src/components/common/`.
-
-
-## Shared Navigation and Layouts
-
-OmniEdu uses shared navigation components and layouts to maintain a consistent interface across all pages.
-
-### Navigation Components
-
-| Component | Purpose |
-|---|---|
-| Logo | Displays the OmniEdu brand with public and dashboard variants. |
-| PublicNavbar | Provides navigation for public pages. |
-| DashboardNavbar | Provides navigation for internal application pages. |
-| PageHeader | Displays page titles, descriptions, breadcrumbs, and actions. |
-
-### Layouts
-
-- **PublicLayout:** Used by the home and about pages.
-- **AuthLayout:** Used by authentication pages.
-- **DashboardLayout:** Used by the application launcher and internal management pages.
-
-### Development Guidelines
-
-- Use shared layouts instead of creating separate navigation bars for each page.
-- Use centralized route constants for internal navigation.
-- Use PageHeader for internal page headings and actions.
-- Keep page-specific content inside its corresponding page component.
-- Use responsive layouts for desktop and mobile screens.
-
-### Current Limitations
-
-Global search, notifications, settings, and navigation links without implemented destinations are temporarily disabled. Authentication and API integration will be implemented in later development stages.
-
-
-
-
-## TypeScript Data Models
-
-OmniEdu uses shared TypeScript interfaces and types to maintain consistent data structures across application pages and prepare for Mock API integration.
-
-All data models are located in `src/types/`.
-
-| File | Purpose |
-|---|---|
-| common.types.ts | Shared education stages and semesters. |
-| student.types.ts | Student information and enrollment status. |
-| teacher.types.ts | Teacher information and teaching assignments. |
-| classroom.types.ts | Classrooms, capacity, and homeroom teachers. |
-| subject.types.ts | Academic subjects and curriculum information. |
-| attendance.types.ts | Daily and lesson-based attendance records. |
-| grade.types.ts | Student assessments and academic grades. |
-| schedule.types.ts | Weekly lessons and teaching schedules. |
-| user.types.ts | User accounts, roles, and login credentials. |
-
-### Development Guidelines
-
-- Import existing interfaces instead of redefining data structures inside pages.
-- Use string identifiers to represent relationships between models.
-- Use shared types for common values.
-- Calculate derived values when possible to avoid unnecessary data duplication.
-- Keep mock data consistent with the defined interfaces.
-- Validate business rules when implementing application features.
-
-These models provide the foundation for Mock API integration and do not represent a production database schema.
-
-
-
+The team reviewed contributions through pull requests and collaborated on final fixes and improvements.
 
 ## Git Workflow
 
-- `main`: Stable releases.
-- `develop`: Integration branch.
+- `main`: Stable submission and release branch.
+- `develop`: Integration branch for team contributions.
 - `feature/*`: Feature development.
-- `fix/*`: Bug fixes.
+- `fix/*` and `refactor/*`: Fixes and improvements.
 
-All feature changes should be submitted through Pull Requests targeting the `develop` branch.
+Changes are reviewed through pull requests targeting `develop`. Run the build and lint checks before merging. The final reviewed version is promoted from `develop` to `main`.
 
+## Testing
 
+The project uses TypeScript compilation, production builds, ESLint and manual functional testing. Before submission, verify sign-in and sign-out, protected routes, navigation, data persistence, academic filters, classroom capacity, schedule conflicts, grades and daily/lesson attendance. No automated end-to-end test suite is included in this version.
 
+## Known Limitations
 
-
-
-
-
-## Database & API Integration
-
-OmniEdu uses Supabase as a simple backend and database provider for educational purposes.
-
-### Database Tables
-
-- students
-- teachers
-- classrooms
-- subjects
-- schedule
-- grades
-- attendance
-
-### Environment Setup
-
-Create a `.env.local` file in the project root and configure the following environment variables:
-
-```env
-VITE_SUPABASE_URL=YOUR_SUPABASE_URL
-VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
-```
-
-Install dependencies and start the development server:
-
-```bash
-npm install
-npm run dev
-```
-
-### Service Layer
-
-All database operations are managed through reusable service functions located in `src/services/`.
-
-Each resource supports basic CRUD operations:
-
-- Create
-- Read
-- Update
-- Delete
-
-Example:
-
-```typescript
-import { getStudents } from '../services/students.service'
-
-const students = await getStudents()
-```
-
-Adjust the import path according to the location of your component.
-
-Components and pages should use the existing service functions instead of accessing Supabase directly.
-
-### Authentication
-
-Supabase Authentication uses email and password.
-
-The authentication service provides:
-
-- `signIn()`
-- `signOut()`
-- `getCurrentUser()`
-- `getSession()`
-
-Team members must use accounts provided by the team leader.
-
-### Database Security
-
-Row Level Security (RLS) is enabled on all database tables.
-
-- Public users can read demonstration data.
-- Authenticated users can create, update, and delete records.
-- Public user registration should remain disabled.
-- Environment files containing local configuration must not be committed.
-- Secret and service role keys must never be used in the frontend
-
-
-
+- The contact form validates inputs locally but does not send messages.
+- Password recovery is not implemented; session persistence uses Supabase's default behavior.
+- Advanced reports, parent communication and school transport modules are unavailable in this version.
+- Global search, notifications and settings controls are not implemented.
+- The academic calendar is illustrative; live database policies and production security require separate verification.
+- Export and print actions are intentionally excluded from the final interface.
 
 ## Project Status
 
-Currently under development.
-
-
-
+The planned academic management modules have been implemented and integrated for the university course. The project is an educational demonstration, not a production-ready school information system.
